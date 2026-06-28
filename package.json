@@ -1,0 +1,35 @@
+{
+  "name": "cet-cat-koi",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build --webpack",
+    "test": "vitest run",
+    "start": "next start",
+    "lint": "eslint",
+    "remotion:studio": "remotion studio src/remotion/index.ts",
+    "remotion:still:water-fx": "remotion still src/remotion/index.ts KoiPondTransparentWaterFx public/assets/koi-pond/remotion/water-fx-preview.png --frame=60 --image-format=png",
+    "remotion:render:water-fx": "remotion render src/remotion/index.ts KoiPondTransparentWaterFx public/assets/koi-pond/remotion/water-fx-alpha.webm --image-format=png --pixel-format=yuva420p --codec=vp9"
+  },
+  "dependencies": {
+    "next": "16.2.9",
+    "pixi.js": "^8.19.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.482",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.9",
+    "remotion": "^4.0.482",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "^4.1.9"
+  }
+}
