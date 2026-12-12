@@ -71,7 +71,13 @@
   align-items: center;
   z-index: 10;
   height: clamp(78px, 6.7vw, 115px);
-  animation: pop-in 0.6s both;
+  /* Keep the scroll restoration anchor at the top even on a warm reload. */
+  animation: masthead-appear 0.54s both;
+}
+@keyframes masthead-appear {
+  from {
+    opacity: 0;
+  }
 }
 .pop-brand,
 .pop-tools,
