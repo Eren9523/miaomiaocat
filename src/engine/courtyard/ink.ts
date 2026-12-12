@@ -119,10 +119,19 @@ export function paint() {
         "#include <opaque_fragment>",
         `
       vec2 p=brush.xz+brush.y*vec2(.47,.69);
-      float wash=sin(.046*p.x+sin(p.y*.11))*sin(.082*p.y)+.53*sin(dot(p,vec2(.263,.12)));
-      float paper=fract(52.982*fract(dot(floor(p*1.23),vec2(.06711,.00583))))-.5;
-      outgoingLight *= 1.+.025*wash+.044*paper;
-      outgoingLight+=vec3(.011,.013,.011);
+      float sunBand = smoothstep(.32,.46,dot(normal,normalize(mat3(viewMatrix)*vec3(-.55,.8,.38))));
+      float mottled = sin(dot(p, vec2(.038,.009))+.6*sin(.062*p.y)) * sin(.042*p.y-.27*sin(.095*p.x));
+      vec3 pigment = diffuseColor.rgb;
+      // Compress intermediate tones and keep a cool, coloured shadow.
+      vec3 ambient = pigment * vec3(.44,.56,.69);
+      vec3 lit = pigment * vec3(1.16,1.09,.91);
+      float coverage = clamp((dot(outgoingLight,vec3(.3,.55,.15))/max(.01,dot(pigment,vec3(.3,.55,.15)))-.51)*3.6,0.,1.);
+      outgoingLight=mix(outgoingLight,mix(ambient,lit,sunBand*coverage),.59);
+      // Broad pools of leaf shade on the banks, clear of the centre of the pond.
+      float lawn = smoothstep(.12,.35,pigment.g-pigment.b)*(1.-smoothstep(38.,60.,brush.y));
+      float canopy = smoothstep(585.,850.,length(brush.xz*vec2(1.,1.21)));
+      float shade = smoothstep(.08,.27,sin(.014*p.x+.33*mottled)+.77*cos(.019*p.y)+.61*mottled);
+      outgoingLight *= (1.+.024*mottled)*mix(vec3(1.),vec3(.57,.76,.94),lawn*canopy*shade);
       #include <opaque_fragment>
     `,
       );

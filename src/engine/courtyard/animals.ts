@@ -75,7 +75,10 @@ export function kitten(scene: T.Group) {
         straw.onBeforeCompile = (shader) => {
           shader.vertexShader =
             "varying vec3 crown;\n" +
-            shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n crown=position;");
+            shader.vertexShader.replace(
+              "#include <begin_vertex>",
+              "#include <begin_vertex>\n crown=position;",
+            );
           shader.fragmentShader =
             "varying vec3 crown;\n" +
             shader.fragmentShader.replace(
@@ -92,7 +95,7 @@ export function kitten(scene: T.Group) {
     }
   });
 
-  scene.scale.setScalar(315);
+  scene.scale.setScalar(345);
   head.rotation.x = -0.78;
   let gaze = 0;
   return (life: PondLife, dt: number, tilt: number, moon: boolean) => {
@@ -113,7 +116,7 @@ export function kitten(scene: T.Group) {
       5,
       dt,
     );
-    head.rotation.x = -0.805 + 0.465 * tilt + 0.035 * Math.sin(t * 1.54) + (life.foods.length ? 0.16 : 0);
+    head.rotation.x = -0.776 + 0.593 * tilt + 0.035 * Math.sin(t * 1.54) + (life.foods.length ? 0.16 : 0);
     head.rotation.z = 0.062 * Math.sin(t * 0.83);
     head.position.y = 0.63 + 0.004 * Math.sin(t * 2.4);
     tail.rotation.y = 0.46 * Math.sin(t * 1.81) + 0.13 * Math.sin(t * 3);
@@ -125,15 +128,15 @@ export function kitten(scene: T.Group) {
 function koiBody(id: number) {
   const ink = new Ink();
   const vermilion = ["#f12f07", "#d92d0f", "#ff9e09", "#3e6060", "#ec5e29", "#d43517", "#ed8e32"][id % 7];
-  const pearl = "#fff9eb",
-    black = "#132426";
+  const pearl = "#fff9eb";
   const red = tint(vermilion),
-    white = tint(pearl),
-    dark = tint(black);
+    white = tint(pearl);
+  const calico = id === 1 || id === 5 || id === 3;
+  const gold = id === 2 || id === 6;
   // Longitudinal stations from snout through caudal peduncle.
   const breadth = [
-    0.009, 0.056, 0.081, 0.094, 0.1, 0.105, 0.104, 0.1, 0.094, 0.086, 0.078, 0.069, 0.058, 0.049, 0.039, 0.028,
-    0.024, 0.024, 0.017,
+    0.009, 0.056, 0.081, 0.094, 0.1, 0.105, 0.104, 0.1, 0.094, 0.086, 0.078, 0.069, 0.058, 0.049, 0.039,
+    0.028, 0.024, 0.024, 0.017,
   ];
   const sections = 28;
   const rings = breadth.map((width, i) =>
@@ -143,21 +146,7 @@ function koiBody(id: number) {
         s = Math.sin(a),
         c = Math.cos(a);
       const p = new V(0.455 - u * 0.754, width * c * 1.04, width * s);
-      const wav = u * 21 + id * 2.3 + s * 1.8 + 0.56 * Math.sin(29 * u + 4 * a + id) + 0.3 * Math.sin(a * 9);
-      const mask = Math.sin(wav) + 0.12 * Math.cos(7 * a) + 0.43 * c;
-      const calico = id === 1 || id === 5 || id === 3;
-      const gold = id === 2 || id === 6;
-      const core = gold
-        ? red.clone().lerp(white, 0.055 + 0.16 * (1 - c))
-        : calico && Math.sin(wav * 0.78 + 2.2) > 0.53
-          ? dark.clone()
-          : mask > 0.28
-            ? red.clone()
-            : white.clone();
-      core.multiplyScalar(0.85 + 0.14 * c + 0.12 * Math.sin(j * 3 + i * 1.8));
-      if (c > 0.82) core.lerp(white, 0.13);
-      if (i <= 1) core.lerp(white, 0.4);
-      return { p, core };
+      return p;
     }),
   );
   for (let i = 1; i < rings.length; i++)
@@ -167,13 +156,13 @@ function koiBody(id: number) {
         b = rings[i][j],
         c = rings[i][k],
         d = rings[i - 1][k];
-      ink.quad(a.p, b.p, c.p, d.p, a.core, b.core, c.core, d.core);
+      ink.quad(a, b, c, d, pearl);
     }
   for (const s of [-1, 1]) {
-    const eye = new V(0.359, 0.036, 0.071 * s);
-    ink.oval(eye, 0.021, 0.019, 0.015, "#ffca77");
-    ink.oval(offset(eye, 0.005, 0.006, 0.006 * s), 0.014, 0.014, 0.012, "#192e31", true);
-    ink.oval(offset(eye, 0.009, 0.017, 0.009 * s), 0.006, 0.006, 0.006, "#ffffff");
+    const eye = new V(0.357, 0.041, 0.07 * s);
+    ink.oval(eye, 0.024, 0.023, 0.019, "#ffca77");
+    ink.oval(offset(eye, 0.006, 0.008, 0.009 * s), 0.018, 0.018, 0.015, "#192e31", true);
+    ink.oval(offset(eye, 0.012, 0.021, 0.016 * s), 0.007, 0.007, 0.007, "#ffffff");
     const snout = new V(0.447, 0, 0.022 * s);
     ink.line(snout, offset(snout, -0.038, -0.011, s * 0.049), 0.003, "#ffcc99");
     // Paired fins and two lobes of the tail carry individual tapered rays.
@@ -184,7 +173,7 @@ function koiBody(id: number) {
       const tip = (u: number) => {
         const f = Math.sin(u * Math.PI);
         return pair === 2
-          ? new V(-0.411 - u * 0.12 - f * 0.034, 0.012 * f + 0.013 * s * u, s * (0.123 * u + 0.01))
+          ? new V(-0.411 - u * 0.12 - f * 0.034, 0.012 * f + 0.013 * s * u, s * (0.15 * u + 0.008))
           : offset(
               root,
               (-0.045 - u * 0.11 - f * 0.04) * (pair ? 0.71 : 1),
@@ -197,27 +186,61 @@ function koiBody(id: number) {
           root,
           tip(k * 0.1),
           tip((k + 1) * 0.1),
-          red.clone().lerp(white, 0.33),
-          k % 2 ? pearl : "#ffd8b1",
+          red.clone().lerp(white, 0.06),
+          red.clone().lerp(white, k % 2 ? 0.68 : 0.32),
         );
       }
     }
   }
-  ink.triangle(
-    new V(0.18, 0.096, 0),
-    new V(-0.066, 0.145, 0.016),
-    new V(-0.14, 0.05, 0),
-    vermilion,
-    pearl,
-    pearl,
-  );
+  for (let i = 0; i < 9; i++) {
+    const crest = (a: number) =>
+      new V(0.215 - 0.41 * a, 0.075 + 0.064 * Math.sin(Math.PI * a) ** 0.68, 0.008 * Math.sin(5 * a));
+    ink.triangle(new V(0.04, 0.077, 0), crest(i / 9), crest((i + 1) / 9), vermilion, "#ffdba9", pearl);
+  }
   const mesh = ink.object();
   mesh.geometry.computeBoundingSphere();
   const rest = mesh.geometry.getAttribute("position").clone();
   const verts = mesh.geometry.getAttribute("position");
+  // Sample the pattern in the resting body, so the patches bend with the fish.
+  // Ink emits two triangles (six vertices) per body panel, followed by eyes and fins.
+  const body = new Float32Array(rest.count * 4);
+  for (let i = 0; i < (rings.length - 1) * sections * 6; i++) {
+    body.set([rest.getX(i), rest.getY(i), rest.getZ(i), 1], i * 4);
+  }
+  mesh.geometry.setAttribute("skin", new T.BufferAttribute(body, 4));
+  const paint = mesh.material.onBeforeCompile;
+  mesh.material.onBeforeCompile = function (shader, renderer) {
+    paint.call(this, shader, renderer);
+    shader.uniforms.koiRed = { value: red };
+    shader.uniforms.koiSeed = { value: id * 2.31 };
+    shader.uniforms.calico = { value: Number(calico) };
+    shader.uniforms.gold = { value: Number(gold) };
+    shader.vertexShader =
+      "attribute vec4 skin; varying vec4 patchCoord;\n" +
+      shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\npatchCoord=skin;");
+    shader.fragmentShader =
+      "varying vec4 patchCoord; uniform vec3 koiRed; uniform float koiSeed, calico, gold;\n" +
+      shader.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+        #include <color_fragment>
+        if (patchCoord.w>.5) {
+          vec3 p=patchCoord.xyz;
+          float wiggle=sin(34.*p.z+19.*p.x+koiSeed)+.28*sin(78.*p.z-53.*p.x);
+          float field=sin(24.*p.x+koiSeed+wiggle)+3.8*p.y+.23*cos(p.z*43.+p.x*34.);
+          float spot=sin(p.x*31.+3.*p.z+koiSeed*1.7+.59*wiggle)-.43*sin(33.*p.z+29.*p.y);
+          float red=mix(smoothstep(.17,.38,field),1.,gold);
+          vec3 pigment=mix(vec3(1.,.934,.8),koiRed,red);
+          pigment=mix(pigment,vec3(.012,.027,.048),calico*smoothstep(.69,.9,spot));
+          float sheen=smoothstep(.078,.111,p.y)*(.09+.07*sin(p.x*35.));
+          diffuseColor.rgb=pigment*(.94+.8*p.y)+vec3(.95,.8,.62)*sheen;
+        }
+      `,
+      );
+  };
   const shadow = new T.Mesh(
     new T.SphereGeometry(1, 16, 8),
-    new T.MeshBasicMaterial({ color: 0x15584e, transparent: true, opacity: 0.25, depthWrite: false }),
+    new T.MeshBasicMaterial({ color: 0x15584e, transparent: true, opacity: 0.33, depthWrite: false }),
   );
   return { mesh, shadow, rest, verts };
 }
@@ -230,7 +253,7 @@ export function school(under: T.Scene, life: PondLife) {
       const { mesh, verts, rest, shadow } = koi[i];
       const heading = f.view.rotation;
       const speed = Math.hypot(f.velocity.x, f.velocity.y);
-      const size = life.lengths[i];
+      const size = life.lengths[i] * 1.16;
       phase[i] += dt * (3.2 + 0.052 * speed);
       const bend = 0.043 + Math.min(0.086, speed * 0.00094);
       for (let j = 0; j < verts.count; j++) {
@@ -245,7 +268,7 @@ export function school(under: T.Scene, life: PondLife) {
       verts.needsUpdate = true;
       const y = -28 + Math.sin(life.elapsed * 1.7 + i) * 6 + f.peckAmount * 16;
       mesh.position.copy(pos(f.position.x, f.position.y, y));
-      mesh.scale.set(size, size * 1.04, size * 1.09);
+      mesh.scale.set(size, size * 1.12, size * 1.14);
       mesh.rotation.set(0, -Math.atan2(Math.sin(heading) * 1.12, Math.cos(heading)), 0);
       shadow.position.copy(mesh.position).add(new V(9, -36, 9));
       shadow.rotation.copy(mesh.rotation);

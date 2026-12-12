@@ -96,12 +96,12 @@ export function lotuses(above: T.Group, under: T.Scene, life: PondLife) {
     }),
     LOTUS_LAYOUT.length,
   );
-  const palette = ["#92c2a1", "#b8d193", "#d2e390", "#85b999", "#abd199", "#639e89"];
+  const palette = ["#98cea6", "#a9dba3", "#c0e69a", "#74c39a", "#9bd9ac", "#65b7aa"];
   LOTUS_LAYOUT.forEach((l, i) => pads.setColorAt(i, tint(palette[(i * 11) % palette.length])));
   pads.receiveShadow = true;
   const blooms = [flower()];
-  for (let i = 0; i < 5; i++) blooms.push(blooms[0].clone());
-  const anchors = [3, 41, 65, 76, 90, 94];
+  const anchors = [3, 41, 65, 90];
+  while (blooms.length < anchors.length) blooms.push(blooms[0].clone());
   const wishes = new T.InstancedMesh(wishLeaf(), paint(), DEFAULT_MAX_VISIBLE_WISH_LEAVES);
   let grain = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 1),
@@ -146,7 +146,7 @@ export function lotuses(above: T.Group, under: T.Scene, life: PondLife) {
         pos(stem.anchor.x + stem.offset.x - 17, stem.anchor.y + stem.offset.y - 12, 13 + Math.sin(i + t) * 2),
       );
       obj.rotation.set(0.17 * Math.sin(i + 0.67 * t), i * 2 + 0.022 * Math.sin(t + i), 0.12 * Math.cos(i + t));
-      obj.scale.setScalar([42, 34, 48, 32, 43, 27][i]);
+      obj.scale.setScalar([42, 36, 45, 36][i]);
     });
     petals.visible = moon;
     if (moon) {

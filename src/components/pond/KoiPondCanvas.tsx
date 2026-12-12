@@ -209,7 +209,7 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
         }
 
         setGarden(engine.setOblique ? chosen : "classic");
-        setOblique(false);
+        setOblique(Boolean(engine.setOblique));
         engineRef.current = engine;
         engine.setWishes(useWishStore.getState().wishes);
         performance.mark("koi-pond-ready");
@@ -267,7 +267,7 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
         className="aspect-[4/3] w-full cursor-pointer overflow-hidden"
       />
       {ready && (
-        <div className="flex flex-wrap items-center justify-center gap-1 py-2 text-xs font-bold text-[#52655b]" role="group" aria-label="池景与视角">
+        <div className="pond-views flex flex-wrap items-center justify-center gap-1 py-2 text-xs font-bold text-[#52655b]" role="group" aria-label="池景与视角">
           {(["a", "b", "classic"] as const).map(key => (
             <button type="button" key={key} aria-pressed={garden === key}
               className="min-h-10 rounded-full px-3 aria-pressed:bg-[#416558] aria-pressed:text-[#fffbeb] hover:underline"
@@ -286,12 +286,11 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
               }}>{key === "a" ? "A 竹影" : key === "b" ? "B 花窗" : "原池"}</button>
           ))}
           {garden !== "classic" && (
-            <button type="button" aria-pressed={oblique} className="min-h-10 px-2 text-[#935035] hover:underline"
+            <button type="button" aria-pressed={oblique} className="pond-angle min-h-10 px-2 text-[#935035] hover:underline"
               onClick={() => { engineRef.current?.setOblique?.(!oblique); setOblique(!oblique); }}>
-              {oblique ? "回到俯视" : "斜看池塘"}
+              {oblique ? "俯看全池" : "回到池边"}
             </button>
           )}
-          {garden !== "classic" && <span className="ml-2 hidden font-normal sm:inline">左右拖动可环看</span>}
         </div>
       )}
       {!ready && engineError ? (

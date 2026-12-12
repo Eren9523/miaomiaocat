@@ -7,6 +7,7 @@ import { architecture, banks, type Garden } from "./gardens";
 import { school, kitten } from "./animals";
 import { lotuses } from "./lotus";
 import { spring } from "./spring";
+import { summerGarden } from "./summer";
 import { ClearWater } from "./water";
 import { pos, V, up } from "./ink";
 
@@ -23,19 +24,19 @@ function release(scene: T.Object3D) {
 }
 
 function light(scene: T.Scene, shadow = false) {
-  const sun = new T.DirectionalLight(0xfff0dc, 1.84);
-  sun.position.set(-540, 1170, 620);
+  const sun = new T.DirectionalLight(0xffefd2, 2.18);
+  sun.position.set(-790, 1140, 540);
   sun.castShadow = shadow;
   if (shadow) {
     const cam = sun.shadow.camera;
     Object.assign(cam, { left: -940, right: 940, top: 850, bottom: -850, near: 1, far: 2850 });
     cam.updateProjectionMatrix();
     sun.shadow.mapSize.setScalar(1536);
-    sun.shadow.normalBias = 1.47;
+    sun.shadow.normalBias = 1.84;
     sun.shadow.bias = -0.0004;
     sun.shadow.radius = 3;
   }
-  scene.add(new T.HemisphereLight(0xfffefa, 0xcbdedc, 1.94), sun);
+  scene.add(new T.HemisphereLight(0xe4f5ff, 0xe5d4ac, 1.68), sun);
   return sun;
 }
 
@@ -62,14 +63,18 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
     garden = new T.Group();
   const canvas = renderer.domElement;
   const water = new ClearWater(life);
-  const camera = new T.OrthographicCamera(-720, 720, 540, -540, 5, 6000);
+  const camera = new T.PerspectiveCamera(53, 1, 12, 14000);
+  const mist = new T.Fog(0xb3e0df, 1540, 4560);
+  scene.fog = mist;
+  const summer = summerGarden(scene, garden);
+  const target = new V();
   const ray = new T.Raycaster(),
     plane = new T.Plane(up, 0);
   let frame = 0,
     ended = false,
     last = 0,
-    tilt = 0,
-    goal = 0;
+    tilt = 1,
+    goal = 1;
   let view: T.Mesh, waterfall: ReturnType<typeof spring>, land: ReturnType<typeof banks>;
   let down: { x: number; y: number; angle: number; dragged: boolean } | null = null;
   let orbit = 0,
@@ -122,12 +127,11 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
     const w = container.clientWidth,
       h = container.clientHeight;
     if (!w || !h) return;
-    const density = Math.min(Math.max(window.devicePixelRatio, w < 540 ? 1.75 : 1.2), 2, 1560 / w);
+    const density = Math.min(Math.max(window.devicePixelRatio, w < 760 ? 1.75 : 1.15), 2, 1920 / w, 1550 / h);
     renderer.setPixelRatio(density);
     renderer.setSize(w, h, false);
     water.resize(canvas.width, canvas.height);
-    camera.top = (720 * h) / w;
-    camera.bottom = -camera.top;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
   const observer = new ResizeObserver(resize);
@@ -203,19 +207,31 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
       const moving = Math.abs(goal - tilt) > 0.001 || Math.abs(orbit - desiredAngle) > 0.001;
       orbit = T.MathUtils.damp(orbit, desiredAngle, 9, dt);
       tilt = moving ? T.MathUtils.damp(tilt, goal, 4.7, dt) : goal;
-      const a = 0.951 - 0.345 * tilt,
-        b = (moon ? -0.26 : 0.26) * tilt + orbit;
-      const target = new V(0, 45 + tilt * 28, -36 - tilt * 60);
-      camera.position
-        .set(2400 * Math.cos(a) * Math.sin(b), 2400 * Math.sin(a), 2400 * Math.cos(a) * Math.cos(b))
-        .add(target);
+      // Move along an arc, pulling back the lens for a readable feeding view.
+      const narrow = T.MathUtils.clamp((1.7 - camera.aspect) / 0.9, 0, 1);
+      const angle = T.MathUtils.lerp(1.05, 0.307 + narrow * 0.143, tilt);
+      const yaw = (moon ? -0.032 : 0.032) * tilt + orbit;
+      const halfWidth = T.MathUtils.lerp(
+        Math.max(806, 615 * camera.aspect),
+        Math.max(804 - 215 * narrow, 492 * camera.aspect),
+        tilt,
+      );
+      const distance = T.MathUtils.lerp(2650, 875 + narrow * 155, tilt);
+      camera.fov = T.MathUtils.radToDeg(2 * Math.atan(halfWidth / (distance * camera.aspect)));
+      camera.updateProjectionMatrix();
+      target.set(0, T.MathUtils.lerp(32, 119 - narrow * 32, tilt), -24);
+      const arm = distance * Math.cos(angle);
+      camera.position.set(arm * Math.sin(yaw), distance * Math.sin(angle), arm * Math.cos(yaw)).add(target);
       camera.lookAt(target);
+      mist.near = 1540 + (1 - tilt) * 2050;
+      mist.far = mist.near + 2940;
+      summer.update(life.elapsed, camera, moon);
       life.step(dt);
       cat(life, dt, tilt, moon);
       koi(dt);
       lotus(moon);
       waterfall.update();
-      water.render(renderer, camera, under, scene, garden, life.elapsed, moving);
+      water.render(renderer, camera, under, scene, garden, summer.horizon, life.elapsed, moving);
       frame = requestAnimationFrame(draw);
     }
     camera.position.set(0, 2000, 1200);

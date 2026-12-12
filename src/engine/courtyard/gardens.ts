@@ -40,24 +40,25 @@ export function banks(moon: boolean) {
     bottom = new Ink();
   const rand = seeded(481);
   const loops = [
-    [0, -122, "#459c94"],
-    [0.43, -122, moon ? "#67ada9" : "#67b39c"],
-    [0.75, -108, "#93c6b0"],
-    [0.91, -74, "#bddbb9"],
-    [1.01, -50, "#b6cfaa"],
+    [0, -122, "#096b88"],
+    [0.43, -122, moon ? "#238b9b" : "#168e98"],
+    [0.75, -108, "#53beab"],
+    [0.91, -74, "#96d5bb"],
+    [1.01, -50, "#abd0a7"],
     [1.027, -10, "#639987"],
     [1.035, 1, "#416d5e"],
-    [1.04, 7, "#8ea566"],
-    [1.067, 19, "#b5c677"],
-    [1.15, 36, "#a7bc79"],
-    [1.31, 38, "#bdc991"],
-    [1.59, 36, "#ddd9ad"],
-    [3.8, 30, "#deddb6"],
+    [1.04, 7, "#7fab6d"],
+    [1.067, 19, "#a9c778"],
+    [1.15, 36, "#86c872"],
+    [1.31, 38, "#89c46e"],
+    [1.59, 36, "#84bf75"],
+    [3.8, 30, "#7eb584"],
   ] as const;
   const rings = loops.map(([s, h, c], row) =>
     Array.from({ length: 192 }, (_, i) => {
       const a = (i * tau) / 192;
-      const r = s * (1 + (s > 0 ? 0.006 : 0) * (Math.sin(17 * a) + Math.sin(23 * a) + 0.5 * Math.sin(55 * a)));
+      const r =
+        s * (1 + (s > 0 ? 0.006 : 0) * (Math.sin(17 * a) + Math.sin(23 * a) + 0.5 * Math.sin(55 * a)));
       const p = contour.getPoint(i / 192).multiplyScalar(r);
       p.y =
         h +
@@ -78,31 +79,38 @@ export function banks(moon: boolean) {
         b = ring[j],
         c = prev[j],
         d = prev[i];
-      (k <= 6 ? bottom : coast).quad(a.p, b.p, c.p, d.p, a.col, b.col, c.col, d.col);
+      // Outer loops run clockwise from above. Orient the normals up for shadow bias.
+      (k <= 6 ? bottom : coast).quad(d.p, c.p, b.p, a.p, d.col, c.col, b.col, a.col);
     });
   });
   // Silt and clusters of submerged water grass, with open swimming lanes.
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 27; i++) {
     const p = contour.getPoint(rand()).multiplyScalar(0.57 + rand() * 0.41);
     p.y = -63;
     for (let j = 0; j < 11; j++) {
       const u = shift(p, rand() * 99 - 50, 0, rand() * 56 - 28);
-      bottom.oval(u, 2 + rand() * 8, 1.3, 1 + rand() * 5, ["#95cdb6", "#a9d5bd", "#7abda7", "#cbdab4"][j % 4]);
+      bottom.oval(
+        u,
+        2 + rand() * 8,
+        1.3,
+        1 + rand() * 5,
+        ["#95cdb6", "#a9d5bd", "#7abda7", "#cbdab4"][j % 4],
+      );
     }
   }
   for (let i = 0; i < 88; i++) {
-    const p = contour.getPoint(rand()).multiplyScalar(1.058 + rand() * 0.14);
+    const p = contour.getPoint(rand()).multiplyScalar(1.063 + rand() * 0.15);
     p.y = 10;
     if (p.z < -255 && Math.abs(p.x - seat(moon).x) < 245) continue;
     if (moon && p.z < -388 && Math.abs(p.x + 84) < 190) continue;
-    for (let j = 0; j < 33; j++) {
+    for (let j = 0; j < 19; j++) {
       const a = rand() * tau,
-        d = 23 + rand() * 63;
+        d = 19 + rand() * 40;
       const o = shift(p, rand() * 46 - 23, 0, rand() * 40 - 20);
       coast.blade(
         o,
         shift(o, Math.cos(a) * d, 5 + rand() * d, Math.sin(a) * d),
-        rand() * 5 + 1.2,
+        rand() * 5 + 2.3,
         d * 0.43,
         "#3a735a",
         ["#a3c567", "#689f62", "#c4ce73", "#7db574"][j % 4],
@@ -110,7 +118,7 @@ export function banks(moon: boolean) {
     }
     if (i % 3 === 0)
       for (let j = 0; j < 6; j++) {
-        const top = shift(p, rand() * 83 - 40, 40 + rand() * 60, rand() * 64 - 32);
+        const top = shift(p, rand() * 83 - 40, 35 + rand() * 43, rand() * 64 - 32);
         coast.line(p, top, 1.5, "#608851");
         for (let k = 0; k < 5; k++)
           coast.oval(
@@ -123,14 +131,40 @@ export function banks(moon: boolean) {
         coast.oval(shift(top, 0, 2, 0), 3, 3, 3, "#efa331");
       }
   }
-  return { shore: coast.object(), bed: bottom.object() };
+  // Group short grass into patches so there is a second, finer scale near the camera.
+  const lawn = seeded(381);
+  for (let j = 0; j < 190; j++) {
+    const anchor = contour.getPoint(lawn()).multiplyScalar(1.17 + lawn() * 0.92);
+    for (let i = 0; i < 5; i++) {
+      const o = shift(anchor, 75 * lawn() - 38, 0, 55 * lawn() - 24);
+      o.y = 31;
+      const d = 6 + lawn() * 10;
+      const shade = ["#579e69", "#b0d476", "#a3d883"][j % 3];
+      for (const side of [-1, 0, 1]) {
+        const p = shift(o, side * 3, 0, lawn() * 5);
+        coast.triangle(
+          shift(p, -5, 0, 0),
+          shift(p, 5, 0, 0),
+          shift(p, d * 0.42 * side, 9 + d * (1 - 0.31 * Math.abs(side)), -2),
+          shade,
+        );
+      }
+    }
+  }
+  // The depth bands already contain the lighting. A single continuous colour
+  // gradient avoids long facets on the shallow, radially triangulated shelf.
+  const bed = new T.Mesh(
+    bottom.geometry(),
+    new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
+  );
+  return { shore: coast.object(), bed };
 }
 
 function bamboo(ink: Ink, x: number, y: number, n: number, rand: () => number) {
   for (let i = 0; i < n; i++) {
     const base = pos(x + rand() * 140 - 70, y + rand() * 120 - 60, -52);
-    const drift = (rand() - 0.5) * 45,
-      len = 44 + rand() * 30;
+    const drift = (rand() - 0.5) * 22,
+      len = 30 + rand() * 20;
     if (x > 1300) base.x = Math.max(base.x, 731);
     if (x < 170) base.x = Math.min(base.x, -690);
     let a = base;
@@ -140,21 +174,21 @@ function bamboo(ink: Ink, x: number, y: number, n: number, rand: () => number) {
       ink.oval(b, 6, 3, 6, "#556f47");
       if (k >= 2) {
         const side = k % 2 ? 1 : -1;
-        const end = shift(b, (50 + rand() * 100) * side, rand() * 78 - 16, rand() * 87 - 37);
+        const end = shift(b, (32 + rand() * 62) * side, rand() * 44 + 6, rand() * 87 - 37);
         ink.line(b, end, 1.45, "#5c7857");
         for (let l = 1; l <= 9; l++) {
           const root = b.clone().lerp(end, l / 10);
           const tip = shift(
             root,
-            (24 + rand() * 81) * side,
-            rand() * 80 - 62,
+            (24 + rand() * 54) * side,
+            rand() * 54 - 67,
             (l % 2 ? -1 : 1) * (15 + rand() * 63),
           );
           ink.blade(
             root,
             tip,
-            4 + rand() * 6,
-            15,
+            7 + rand() * 8,
+            12,
             ["#416b57", "#557b50", "#55885d"][i % 3],
             ["#90b465", "#b5c873", "#76a86e"][l % 3],
             0.36,
@@ -206,7 +240,7 @@ function lantern(ink: Ink, p: T.Vector3) {
   for (let i = 0; i < 8; i++)
     ink.line(rel(-164), shift(rel(-198), Math.sin(i) * 6, 0, Math.cos(i) * 6), 2.4, "#cb4328");
 }
-export const seat = (moon: boolean) => (moon ? pos(1068, 282, 65) : pos(363, 283, 65));
+export const seat = (moon: boolean) => (moon ? pos(1137, 329, 65) : pos(307, 329, 65));
 
 function landing(ink: Ink, b: boolean) {
   const p = seat(b),
@@ -247,8 +281,8 @@ function moonGate(ink: Ink) {
   const shape = new T.Shape();
   shape.moveTo(-625, 0);
   shape.lineTo(625, 0);
-  shape.lineTo(625, 357);
-  shape.lineTo(-625, 357);
+  shape.lineTo(625, 397);
+  shape.lineTo(-625, 397);
   shape.closePath();
   const opening = new T.Path();
   opening.absarc(0, 159, 154, 0, tau, true);
@@ -271,8 +305,10 @@ function moonGate(ink: Ink) {
       ink.box(pos(x, 133, 198 + k * 22), 152, 5, 5, "#936546");
     }
   }
-  tiledRoof(ink, 640, 110, 384, 1290, 47);
-  lantern(ink, pos(414, 172, 356));
+  ink.box(pos(640, 110, 412), 1254, 29, 50, "#5c6665");
+  ink.box(pos(640, 110, 427), 1268, 16, 74, "#48565a");
+  tiledRoof(ink, 640, 110, 420, 1290, 47);
+  lantern(ink, pos(414, 172, 424));
 }
 
 function blossoms(ink: Ink, p: T.Vector3, rand: () => number, depth: number, angle: number) {
@@ -316,27 +352,34 @@ export function architecture(moon: boolean) {
     for (const x of [365, 886]) bamboo(ink, x, -105, 4, rand);
     for (let i = 0; i < 17; i++) ink.box(pos(280 + i * 45, -175, 111), 13, 159, 13, "#995b37");
     for (const h of [69, 156]) ink.box(pos(640, -175, h), 800, 18, 23, "#9e5b37");
-    blossoms(ink, pos(791, -251, -32), rand, 3, 2.65);
+    blossoms(ink, pos(791, -251, 10), rand, 3, 2.65);
     blossoms(ink, pos(-42, 389, -36), rand, 3, -0.2);
     blossoms(ink, pos(22, 900, -46), rand, 3, 0.1);
     bamboo(ink, 1440, 630, 3, rand);
   } else {
-    for (let i = 0; i < 12; i++) {
-      const x = 64 + 126 * i;
-      ink.box(pos(x, 32, 87), 24, 163, 24, "#985638");
-      ink.oval(pos(x, 32, 180), 15, 16, 15, "#cf9650");
-      for (let k = 1; k < 6; k++) ink.box(pos(x + 21 * k, 32, 96), 7, 73, 7, "#8b5535");
+    // A shallow arch of cinnabar wood, broken up by square posts and brass caps.
+    const bridge = (u: number, h: number) => pos(-78 + 111 * u, -19, h + 83 * Math.sin((Math.PI * u) / 15));
+    for (let i = 0; i < 15; i++) {
+      ink.box(bridge(i, 77), 19, 127, 19, "#a64028");
+      ink.box(bridge(i, 134), 24, 6, 24, "#542f28");
+      ink.oval(bridge(i, 144), 10, 10, 10, "#f2bb54");
+      for (let j = 0; j < 3; j++) {
+        const u = i + j / 3;
+        ink.box(bridge(u, 74), 7, 70, 7, "#a64b30");
+        for (const h of [43, 108]) ink.line(bridge(u, h), bridge(u + 1 / 3, h), 9, "#cd5533");
+        const a = bridge(u, 37),
+          b = bridge(u + 1 / 3, 37);
+        ink.quad(a, b, shift(b, 0, -29, 0), shift(a, 0, -29, 0), "#b94c2a", "#b94c2a", "#6e3528", "#6e3528");
+      }
     }
-    for (const h of [61, 132]) ink.box(pos(740, 32, h), 1610, 18, 26, "#b6603d");
-    for (const x of [119, 547]) ink.box(pos(x, 0, 218), 36, 410, 36, "#93462a");
-    tiledRoof(ink, 338, 48, 393, 680, 108);
-    bamboo(ink, 641, -132, 5, rand);
-    bamboo(ink, 912, -158, 3, rand);
-    lantern(ink, pos(515, 155, 378));
-    lantern(ink, pos(126, 155, 378));
-    bamboo(ink, 4, 405, 4, rand);
-    bamboo(ink, 1130, 25, 6, rand);
-    bamboo(ink, 1400, 360, 4, rand);
+    for (const x of [-74, 533]) ink.box(pos(x, 0, 251), 36, 477, 36, "#92422a");
+    ink.box(pos(230, 0, 452), 706, 28, 40, "#a24427");
+    ink.box(pos(230, 0, 476), 755, 18, 54, "#593d2a");
+    tiledRoof(ink, 230, 28, 490, 795, 108);
+    lantern(ink, pos(487, 134, 489));
+    bamboo(ink, 4, 405, 3, rand);
+    bamboo(ink, 1260, 9, 4, rand);
+    bamboo(ink, 1400, 360, 3, rand);
   }
   // Understory beyond the waterline also covers the low-angle foreground.
   for (let i = 0; i < 94; i++) {
@@ -346,18 +389,16 @@ export function architecture(moon: boolean) {
     const palette = ["#527b42", "#9db954", "#79a547", "#78ab71", "#9bc483"];
     for (let k = 0; k < 17; k++) {
       const a = rand() * tau,
-        d = 23 + rand() * 62;
+        d = 20 + rand() * 47;
       ink.blade(
         p,
         shift(p, Math.sin(a) * d, rand() * 44 + 6, Math.cos(a) * d),
         rand() * 11 + 3,
-        d * 0.55,
+        d * 0.42,
         "#487257",
         palette[k % 5],
       );
     }
   }
-  bamboo(ink, 1377, 987, 5, rand);
-  bamboo(ink, 119, 1031, 4, rand);
   return ink.object();
 }

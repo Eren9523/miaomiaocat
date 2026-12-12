@@ -37,25 +37,35 @@ const fragmentShader = `
     vec2 v=p-inlet;
     float r=length(v);
     float ring=sin(r*.31-t*8.9+current.y*.36)*exp(-r*.017);
-    vec2 normal=(current.xy+.38*detail.yz)*.54+impulses*16.+ring*normalize(v+.01)*3.;
-    vec2 delta=normal*vec2(.0015,.0023);
+    vec2 normal=(current.xy+.38*detail.yz)*.42+impulses*12.+ring*normalize(v+.01)*3.;
+    vec2 delta=normal*vec2(.00072,.0011);
     vec3 below=texture2D(submerged,uv+delta).rgb;
-    vec4 reflected=texture2D(mirror,uv-delta*4.).rgba;
-    vec3 sky=mix(vec3(.74,.9,.94),vec3(.96,.97,.95),.5+.5*sin(p.x*.017+current.y*.6));
+    vec4 reflected=texture2D(mirror,uv-delta*6.).rgba;
+    vec3 sky=mix(vec3(.25,.63,.92),vec3(.88,.98,.96),.5+.5*sin(p.x*.017+current.y*.6));
     vec3 glint=reflected.rgb+sky*(1.-reflected.a);
     // Low-contrast moving focal lines and intermittent streaks along wave crests.
     vec3 a=flow(p*.83+current.xy*6.,t*.69);
     float net=max(0.,1.-abs(a.x+a.y*.65+a.z*.27));
     float focus=net*net*net*net;
-    float sun=line(current.y*.44+current.z*.38+detail.x*.22,.046);
-    float sparkle=line(detail.y*.46+detail.z*.34+current.x*.28,.047);
+    float sun=line(current.y*.44+current.z*.38+detail.x*.22,.029);
+    float sparkle=line(detail.y*.46+detail.z*.34+current.x*.28,.032);
     float ripples=clamp(length(impulses)*2.1,0.,.38);
     float depth=clamp(1.-dot(p/vec2(771.,599.),p/vec2(771.,599.)),0.,1.);
-    vec3 c=mix(below,vec3(.04,.49,.49),.035+depth*.04);
-    c*=1.+.16*focus+.058*a.x+.024*detail.b;
-    c=mix(c,glint,.032+reflected.a*.18+.019*current.x);
-    c+=vec3(.95,.99,.92)*(.32*sun+.38*sparkle+.067*line(a.x,.027)*line(a.y,.38)+ripples+.32*max(0.,ring));
-    c+=vec3(.7,.86,.87)*(.19*exp(-length(p-outlet)*.015)+.35*exp(-r*.051));
+    // The bed is cool even in the shallows. Preserve the warm and ivory koi markings.
+    float pigment=1.-smoothstep(.004,.135,below.g-below.r);
+    vec3 c=mix(below,vec3(.021,.42,.49),.049+depth*.084);
+    c*=1.+.116*focus+.04*a.x+.011*detail.b;
+    c=mix(c,glint,.045+reflected.a*.106+.018*current.x);
+    c+=vec3(.9,1.,1.)*(.44*sun+.45*sparkle+.073*line(a.x,.033)*line(a.y,.4)+ripples+.29*max(0.,ring));
+    c+=vec3(.7,.89,.97)*(.12*exp(-length(p-outlet)*.015)+.35*exp(-r*.051));
+    c=mix(c,below*vec3(1.,.975,.98),pigment*.84);
+    // Short-lived sun stars in world space. The glints stay on the pond during a pan.
+    vec2 cell=p/vec2(103.,108.);
+    float seed=fract(dot(floor(cell),vec2(.7521,.4593)));
+    vec2 d=abs(fract(cell)-.5-.31*sin(vec2(87.,33.)*seed+current.y*.063));
+    float star=pow(max(0.,sin(seed*71.+seconds*(1.31+seed))),19.);
+    float crossRay=min(d.x*7.5+d.y,d.y*7.5+d.x);
+    c+=vec3(1.,.96,.75)*star*(1.-smoothstep(.045,.154,crossRay))*(1.-pigment);
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
   }
@@ -116,6 +126,7 @@ export class ClearWater {
     under: T.Scene,
     scene: T.Scene,
     garden: T.Group,
+    horizon: T.Group,
     t: number,
     moving: boolean,
   ) {
@@ -126,9 +137,11 @@ export class ClearWater {
     if (moving || t - this.last > 0.1) {
       this.last = t;
       this.mesh.visible = false;
+      horizon.visible = false;
       garden.scale.y = -1;
       renderer.setRenderTarget(this.reflection);
       renderer.render(scene, camera);
+      horizon.visible = true;
       garden.scale.y = 1;
       this.mesh.visible = true;
     }
