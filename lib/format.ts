@@ -1,6 +1,28 @@
 import type { GenerationResult, QuestionType } from "@/types";
 import { questionTypeLabels } from "@/types";
 
+export function countEssayWords(essay: string) {
+  // Dotted abbreviations, decimals, contractions and hyphenated compounds count as one.
+  return essay.match(/(?:[a-z]\.){2,}|\d+(?:\.\d+)+|[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/giu)?.length ?? 0;
+}
+
+export function sourcedSentences(result: GenerationResult) {
+  const paragraphs = result.sampleEssay.englishEssay.trim().split(/\n\s*\n/);
+  return result.sentenceBank.map((item) => {
+    const quote = item.english.trim();
+    const exact = paragraphs.findIndex((p) => quote && p.includes(quote));
+    if (exact >= 0) return { ...item, english: quote, source: `第 ${exact + 1} 段原文` };
+
+    // A quoted clause may have gained a full stop in place of a comma.
+    const clause = quote.replace(/\.$/, "");
+    const excerpt = clause && clause !== quote
+      ? paragraphs.findIndex((p) => [",", ";", ":"].some((mark) => p.includes(clause + mark)))
+      : -1;
+    if (excerpt >= 0) return { ...item, english: clause, source: `第 ${excerpt + 1} 段节选` };
+    return { ...item, source: "改写练习" };
+  });
+}
+
 function numbered(lines: string[]) {
   return lines.map((line, index) => `${index + 1}. ${line}`).join("\n");
 }
@@ -49,8 +71,8 @@ export function formatFullResult(result: GenerationResult) {
     result.template.ending.join("\n"),
     "",
     "【个人句库】",
-    result.sentenceBank
-      .map((item) => `${item.chinese}: ${item.english} (${item.usage})`)
+    sourcedSentences(result)
+      .map((item) => `【${item.source}】${item.chinese} ${item.english} (${item.usage})`)
       .join("\n"),
     "",
     "【题型替换句】",

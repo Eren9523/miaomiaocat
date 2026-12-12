@@ -11,7 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Toast } from "@/components/ui/Toast";
 import { mockGenerationResult } from "@/data/mock";
-import { formatFullResult, formatMemorization } from "@/lib/format";
+import { countEssayWords, formatFullResult, formatMemorization, sourcedSentences } from "@/lib/format";
 import { readStoredGeneration } from "@/lib/generated-result";
 import type { GenerationApiResponse, GenerationResult } from "@/types";
 import { generationLabels, questionTypeLabels } from "@/types";
@@ -75,7 +75,7 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
   const result: GenerationResult = savedGeneration?.result ?? mockGenerationResult;
   const { sampleEssay, memorizationVersion } = result;
   const paragraphs = sampleEssay.englishEssay.trim().split(/\n\s*\n/);
-  const wordCount = sampleEssay.englishEssay.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
+  const wordCount = countEssayWords(sampleEssay.englishEssay);
   const sourceLabel = savedGeneration ? generationLabels[savedGeneration.provider] : "写作示例";
   const essayTitle = savedGeneration ? "我的定制作文" : "示例作文";
 
@@ -144,7 +144,7 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
 
           <div className="min-w-0 space-y-5">
             <ResultCard id="sample" title={essayTitle}>
-              <p>{sampleEssay.chineseOutline}</p>
+              <p className="whitespace-pre-line">{sampleEssay.chineseOutline}</p>
               <Badge>{wordCount} 词</Badge>
               <div className="garden-result__essay" lang="en">
                 {paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
@@ -166,8 +166,9 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
 
             <ResultCard id="sentence-bank" title="你的个人句库">
               <div className="grid gap-3 lg:grid-cols-2">
-                {result.sentenceBank.map((item) => (
-                  <div className="liquid-glass rounded-2xl p-3" key={item.english}>
+                {sourcedSentences(result).map((item, index) => (
+                  <div className="liquid-glass rounded-2xl p-3" key={index}>
+                    <p className="mb-1 text-xs font-bold text-[#436a5a]">{item.source}</p>
                     <p className="text-xs font-bold text-[#b8813d]">{item.chinese}</p>
                     <p className="mt-1 font-bold text-[#3f3026]">{item.english}</p>
                     <p className="mt-1 text-xs text-[#8b684b]">{item.usage}</p>
