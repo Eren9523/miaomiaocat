@@ -21,6 +21,8 @@ const fragmentShader = `
    c=mix(vec3(value(c)),c,1.07);
    c=c*vec3(1.015,1.,.984)+vec3(.007,.010,.015);
    c=mix(c,vec3(.014,.037,.043),ink*.51*(1.-smoothstep(.22,.65,v)));
+   vec2 uv=p-.5;
+   c*=1.-smoothstep(.077,.57,dot(uv,uv))*.24;
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
  }

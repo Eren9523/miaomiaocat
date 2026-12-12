@@ -1,13 +1,16 @@
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { PondLife, type PondOptions } from "./PondLife";
+import type { Point } from "../accepted-h/fishBehavior";
 import { PondBoundary } from "../accepted-h/PondBoundary";
 import { resolvePondBase } from "../accepted-h/pondScene";
-import { architecture, banks, type Garden } from "./gardens";
+import { architecture, banks, seat, type Garden } from "./gardens";
+import { pondMotion } from "./motion";
 import { school, kitten } from "./animals";
 import { lotuses } from "./lotus";
 import { spring } from "./spring";
 import { summerGarden } from "./summer";
+import { Daylight, lanternLight, type TimeOfDay } from "./light";
 import { ClearWater } from "./water";
 import { pos, V, up } from "./ink";
 
@@ -62,11 +65,15 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
     under = new T.Scene(),
     garden = new T.Group();
   const canvas = renderer.domElement;
-  const water = new ClearWater(life);
+  const time = new Daylight();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const water = new ClearWater(life, time.tone);
+  const motion = pondMotion(garden, life);
+  const fireflies = lanternLight(garden, time);
   const camera = new T.PerspectiveCamera(53, 1, 12, 14000);
   const mist = new T.Fog(0xb3e0df, 1540, 4560);
   scene.fog = mist;
-  const summer = summerGarden(scene, garden);
+  const summer = summerGarden(scene, garden, time);
   const target = new V();
   const ray = new T.Raycaster(),
     plane = new T.Plane(up, 0);
@@ -101,9 +108,12 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
     );
     ray.setFromCamera(ndc, camera);
     const hit = ray.ray.intersectPlane(plane, new V());
-    if (!hit) return;
     const obstruction = ray.intersectObjects([view, loaded.scene, land.shore, waterfall.root], true)[0];
-    if (obstruction && obstruction.point.y > 1) return;
+    if (obstruction && obstruction.point.y > 1) {
+      if (loaded.scene.getObjectById(obstruction.object.id)) motion.greet();
+      return;
+    }
+    if (!hit) return;
     for (const l of life.leaves) {
       const screen = pos(l.position.x, l.position.y, 19).project(camera);
       if (Math.hypot((screen.x - ndc.x) * rect.width, (screen.y - ndc.y) * rect.height) < 44) {
@@ -136,6 +146,15 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
   }
   const observer = new ResizeObserver(resize);
   const sun = light(scene, true);
+  const lampOffset = new V();
+  const lamp = new T.PointLight(0xffa449, 0, 655, 2);
+  scene.add(lamp);
+  const skyFill = scene.children.find(
+    (child): child is T.HemisphereLight => child instanceof T.HemisphereLight,
+  )!;
+  const haze = [0xb3e0df, 0xffad83, 0x354588].map((c) => new T.Color(c));
+  const daylight = [0xffefd2, 0xffca90, 0xb1d9ff].map((c) => new T.Color(c));
+  const ambient = [0xe4f5ff, 0xffe1d7, 0xa2bfff].map((c) => new T.Color(c));
   light(under);
   const destroy = () => {
     if (ended) return;
@@ -162,8 +181,9 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
     garden.add(loaded.scene);
     scene.add(garden, water.mesh);
     const cat = kitten(loaded.scene),
-      koi = school(under, life),
+      koi = school(under, garden, life, motion),
       lotus = lotuses(garden, under, life);
+    time.bind(scene);
     const setGarden = (key: Garden) => {
       if (land) {
         for (const obj of [land.bed, land.shore, view, waterfall.root]) {
@@ -178,6 +198,7 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
       waterfall = spring(moon, life);
       under.add(land.bed);
       garden.add(land.shore, view, waterfall.root);
+      time.bind(garden);
       water.setSpring(waterfall.impact);
       cat(life, 0.01, tilt, moon);
       lotus(moon);
@@ -187,8 +208,8 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
       water.cacheShadows(renderer, scene, camera);
     };
     canvas.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y";
-    canvas.title = "左右拖动可环看，轻点水面可投喂";
-    canvas.setAttribute("aria-label", "三维锦鲤池，轻点水面投喂，轻点祈愿叶查看心愿");
+    canvas.title = "拖动环看 · 点水投喂 · 点猫咪打招呼";
+    canvas.setAttribute("aria-label", "三维锦鲤池，轻点水面投喂，轻点祈愿叶查看心愿，轻点猫咪打招呼");
     container.appendChild(canvas);
     observer.observe(container);
     resize();
@@ -204,22 +225,48 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
         return;
       }
       last = now;
-      const moving = Math.abs(goal - tilt) > 0.001 || Math.abs(orbit - desiredAngle) > 0.001;
-      orbit = T.MathUtils.damp(orbit, desiredAngle, 9, dt);
-      tilt = moving ? T.MathUtils.damp(tilt, goal, 4.7, dt) : goal;
+      const still = reduce.matches;
+      time.tick(dt, still);
+      const { x: dusk, y: night } = time.tone;
+      const tint = (color: T.Color, stops: T.Color[]) =>
+        color.copy(stops[0]).lerp(stops[1], dusk).lerp(stops[2], night);
+      tint(mist.color, haze);
+      tint(sun.color, daylight);
+      tint(skyFill.color, ambient);
+      lamp.position.copy(seat(moon)).add(lampOffset.set(moon ? -143 : 143, 288, 160));
+      lamp.intensity = 38000 * night + 9300 * dusk;
+      sun.intensity = 2.18 + 0.38 * dusk - 0.91 * night;
+      skyFill.intensity = 1.68 - 0.19 * dusk - 0.58 * night;
+      fireflies(moon, canvas.height, still);
+      const intro = still ? 0 : 1 - T.MathUtils.smootherstep(life.elapsed, -0.58, 1.78);
+      const moving = intro > 0 || Math.abs(goal - tilt) > 0.001 || Math.abs(orbit - desiredAngle) > 0.001;
+      orbit = still ? desiredAngle : T.MathUtils.damp(orbit, desiredAngle, 9, dt);
+      tilt = moving && !still ? T.MathUtils.damp(tilt, goal, 4.7, dt) : goal;
       // Move along an arc, pulling back the lens for a readable feeding view.
       const narrow = T.MathUtils.clamp((1.7 - camera.aspect) / 0.9, 0, 1);
-      const angle = T.MathUtils.lerp(1.05, 0.307 + narrow * 0.143, tilt);
-      const yaw = (moon ? -0.032 : 0.032) * tilt + orbit;
-      const halfWidth = T.MathUtils.lerp(
-        Math.max(806, 615 * camera.aspect),
-        Math.max(804 - 215 * narrow, 492 * camera.aspect),
-        tilt,
-      );
-      const distance = T.MathUtils.lerp(2650, 875 + narrow * 155, tilt);
+      // Leave the sun clear of the camera controls on tablets and short phones.
+      const headroom =
+        T.MathUtils.smoothstep(camera.aspect, 0.55, 0.84) *
+        (1 - T.MathUtils.smoothstep(camera.aspect, 1.17, 1.68));
+      const angle =
+        T.MathUtils.lerp(
+          1.05,
+          0.232 + narrow * 0.21 - 0.077 * Math.max(headroom, Math.sin(narrow * Math.PI)),
+          tilt,
+        ) -
+        0.117 * intro;
+      const yaw = (moon ? -0.032 : 0.032) * tilt + orbit + (moon ? -1 : 1) * intro * 0.166;
+      const halfWidth =
+        (1 - 0.155 * intro) *
+        T.MathUtils.lerp(
+          Math.max(806, 615 * camera.aspect),
+          Math.max(804 - 215 * narrow, 492 * camera.aspect),
+          tilt,
+        );
+      const distance = T.MathUtils.lerp(2650, 875 + narrow * 155, tilt) - intro * 96;
       camera.fov = T.MathUtils.radToDeg(2 * Math.atan(halfWidth / (distance * camera.aspect)));
       camera.updateProjectionMatrix();
-      target.set(0, T.MathUtils.lerp(32, 119 - narrow * 32, tilt), -24);
+      target.set(0, T.MathUtils.lerp(32, 96 - narrow * 14, tilt) - intro * 52, -24);
       const arm = distance * Math.cos(angle);
       camera.position.set(arm * Math.sin(yaw), distance * Math.sin(angle), arm * Math.cos(yaw)).add(target);
       camera.lookAt(target);
@@ -227,8 +274,8 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
       mist.far = mist.near + 2940;
       summer.update(life.elapsed, camera, moon);
       life.step(dt);
-      cat(life, dt, tilt, moon);
-      koi(dt);
+      cat(life, dt, tilt, moon, motion.update(dt, camera, moon, still));
+      koi(dt, still);
       lotus(moon);
       waterfall.update();
       water.render(renderer, camera, under, scene, garden, summer.horizon, life.elapsed, moving);
@@ -240,11 +287,12 @@ export async function createCourtyard(options: PondOptions, variant: Garden) {
     draw(performance.now());
     return {
       destroy,
-      feedAt: life.feedAt.bind(life),
+      feedAt: (p?: Point) => motion.feed(life.feedAt(p), reduce.matches),
       getDefaultFeedPoint: life.getDefaultFeedPoint.bind(life),
       resumeWishLeaves: life.resumeWishLeaves.bind(life),
       setWishes: life.setWishes.bind(life),
       setGarden,
+      setTime: (key: TimeOfDay) => time.choose(key),
       setOblique: (on: boolean) => {
         goal = on ? 1 : 0;
         desiredAngle = 0;

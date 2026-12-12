@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { BrandIcon } from "@/components/brand/BrandIcon";
+import { GardenArt } from "./GardenArt";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { MobileTabBar } from "@/components/mobile/MobileTabBar";
 import { FishFoodPanel } from "@/src/components/pond/FishFoodPanel";
@@ -12,6 +13,7 @@ import { useWishStore } from "@/src/stores/useWishStore";
 import "./pool.css";
 
 export function KoiPondPage() {
+  const [classic, setClassic] = useState(false);
   const [quiet, setQuiet] = useState(false);
   useEffect(() => {
     if (!quiet) return;
@@ -32,10 +34,34 @@ export function KoiPondPage() {
   }, [entryNotice, clearEntryNotice]);
 
   return (
-    <div className={`garden-shell garden-pond${quiet ? " garden-pond--quiet" : ""}`}>
-      <SiteHeader />
+    <div
+      className={`garden-shell garden-pond${classic ? "" : " pond-stage"}${quiet ? " garden-pond--quiet" : ""}`}
+    >
+      <div id="pond-nav" popover={classic ? undefined : "auto"}>
+        <SiteHeader />
+        {!classic && (
+          <button aria-label="收起导航" type="button" popoverTarget="pond-nav" popoverTargetAction="hide">
+            ×
+          </button>
+        )}
+      </div>
       <main className="garden-pond__layout" id="main-content">
         <div className="garden-pond__intro">
+          {!classic && (
+            <button type="button" className="pond-menu" popoverTarget="pond-nav" aria-label="打开导航">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18M3 12h14M3 18h18" />
+              </svg>
+            </button>
+          )}
           <p className="garden-eyebrow">庭院一隅 / 留一点闲暇</p>
           <h1>
             锦鲤池
@@ -50,7 +76,7 @@ export function KoiPondPage() {
           </p>
         </div>
         <section aria-label="可互动的锦鲤池" className="garden-pond__water">
-          <KoiPondCanvas onStatusChange={setPondStatus} />
+          <KoiPondCanvas onStatusChange={setPondStatus} onClassic={setClassic} />
           {pondStatus === "ready" && (
             <button
               type="button"
@@ -86,7 +112,8 @@ export function KoiPondPage() {
                   : "正在铺开水面"}
             </span>
             <span>
-              <span className="pond-drag-tip">左右拖动环看 · </span>点水投喂 · 点愿叶读心愿
+              <span className="pond-drag-tip">拖动环看　</span>点水投喂　{!classic && "点猫打招呼　"}
+              点愿叶读心愿
             </span>
           </div>
         </section>
@@ -94,14 +121,14 @@ export function KoiPondPage() {
           <FishFoodPanel disabled={pondStatus !== "ready"} />
           <div className="garden-pond__links">
             <Link href="/write-wish" prefetch={false}>
-              <BrandIcon name="write" />
+              {classic ? <BrandIcon name="write" /> : <GardenArt name="wish" />}
               <span>
                 写个心愿<small>让期待随愿叶漂流</small>
               </span>
               <span aria-hidden="true">↗</span>
             </Link>
             <Link href="/wish-wall" prefetch={false}>
-              <BrandIcon name="wish" />
+              {classic ? <BrandIcon name="wish" /> : <GardenArt name="bless" />}
               <span>
                 送句祝福<small>陪另一个人一起努力</small>
               </span>
@@ -109,7 +136,7 @@ export function KoiPondPage() {
             </Link>
           </div>
           <Link className="garden-pond__repay" href="/repay" prefetch={false}>
-            还愿 <span aria-hidden="true">→</span>
+            {!classic && <GardenArt name="repay" />}还愿 {classic && <span aria-hidden="true">→</span>}
           </Link>
         </aside>
       </main>

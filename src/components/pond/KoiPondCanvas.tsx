@@ -1,5 +1,7 @@
 "use client";
 
+import { GardenArt } from "./GardenArt";
+import type { TimeOfDay } from "@/src/engine/courtyard/light";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { KoiPondEngine as FrozenHEngine } from "@/src/engine/accepted-h/KoiPondEngine";
@@ -11,10 +13,18 @@ import { isLocalLotusReview } from "@/src/engine/h-lotus/lotusReviewMode";
 
 type KoiPondCanvasProps = {
   className?: string;
+  onClassic?: (classic: boolean) => void;
   onStatusChange?: (status: "loading" | "ready" | "error") => void;
 };
 
-type KoiPondEngineInstance = Pick<FrozenHEngine, "feedAt" | "destroy" | "setWishes" | "resumeWishLeaves" | "getDefaultFeedPoint"> & { setOblique?: (on: boolean) => void; setGarden?: (view: "a" | "b") => void };
+type KoiPondEngineInstance = Pick<
+  FrozenHEngine,
+  "feedAt" | "destroy" | "setWishes" | "resumeWishLeaves" | "getDefaultFeedPoint"
+> & {
+  setTime?: (time: TimeOfDay) => void;
+  setOblique?: (on: boolean) => void;
+  setGarden?: (view: "a" | "b") => void;
+};
 type GardenView = "a" | "b" | "classic";
 
 const LOADING_TEXT = "\u9526\u9ca4\u6c60\u6b63\u5728\u94fa\u5f00\u6c34\u9762...";
@@ -76,9 +86,7 @@ function waitForUsableSize(host: HTMLElement) {
 function supportsWebGL() {
   const canvas = document.createElement("canvas");
   return Boolean(
-    canvas.getContext("webgl2") ||
-      canvas.getContext("webgl") ||
-      canvas.getContext("experimental-webgl")
+    canvas.getContext("webgl2") || canvas.getContext("webgl") || canvas.getContext("experimental-webgl"),
   );
 }
 
@@ -93,10 +101,11 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string)
   });
 }
 
-export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasProps) {
+export function KoiPondCanvas({ className = "", onStatusChange, onClassic }: KoiPondCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<KoiPondEngineInstance | null>(null);
   const [garden, setGarden] = useState<GardenView>("classic");
+  const [time, setTime] = useState<TimeOfDay>("dusk");
   const [oblique, setOblique] = useState(false);
   const [ready, setReady] = useState(false);
   const [engineError, setEngineError] = useState<string | null>(null);
@@ -108,9 +117,7 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
   const handledFeedRequestId = usePondStore((state) => state.handledFeedRequestId);
   const markFeedHandled = usePondStore((state) => state.markFeedHandled);
   const requestFeedAt = usePondStore((state) => state.requestFeedAt);
-  const selectedWish = selectedWishId
-    ? wishes.find((wish) => wish.id === selectedWishId) ?? null
-    : null;
+  const selectedWish = selectedWishId ? (wishes.find((wish) => wish.id === selectedWishId) ?? null) : null;
 
   useEffect(() => {
     onStatusChange?.(ready ? "ready" : engineError ? "error" : "loading");
@@ -159,7 +166,9 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
         }
 
         if (!supportsWebGL()) {
-          throw new Error("\u5f53\u524d\u8bbe\u5907\u6216\u6d4f\u89c8\u5668\u672a\u5f00\u542f WebGL\uff0c\u9526\u9ca4\u6c60\u6682\u65f6\u65e0\u6cd5\u6e32\u67d3");
+          throw new Error(
+            "\u5f53\u524d\u8bbe\u5907\u6216\u6d4f\u89c8\u5668\u672a\u5f00\u542f WebGL\uff0c\u9526\u9ca4\u6c60\u6682\u65f6\u65e0\u6cd5\u6e32\u67d3",
+          );
         }
 
         // Keep Pixi and the pond simulation out of route prefetches. The page
@@ -178,8 +187,12 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
         };
         const query = new URLSearchParams(window.location.search);
         const view = query.get("shore");
-        const original = view === "classic" || query.get("base") === "b" || query.get("lotus") === "original"
-          || query.get("lotusBed") === "baked" || isLocalLotusReview(window.location);
+        const original =
+          view === "classic" ||
+          query.get("base") === "b" ||
+          query.get("lotus") === "original" ||
+          query.get("lotusBed") === "baked" ||
+          isLocalLotusReview(window.location);
         const chosen = view === "b" ? "b" : "a";
         const init = async (): Promise<KoiPondEngineInstance> => {
           if (!original) {
@@ -200,7 +213,7 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
         const engine = await withTimeout(
           pendingEngine,
           25000,
-          "锦鲤池加载超过 25 秒，请检查网络连接后重试。"
+          "锦鲤池加载超过 25 秒，请检查网络连接后重试。",
         );
 
         if (disposed) {
@@ -209,6 +222,9 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
         }
 
         setGarden(engine.setOblique ? chosen : "classic");
+        onClassic?.(!engine.setOblique);
+        const key = query.get("light");
+        setTime(key === "day" || key === "night" ? key : "dusk");
         setOblique(Boolean(engine.setOblique));
         engineRef.current = engine;
         engine.setWishes(useWishStore.getState().wishes);
@@ -217,9 +233,10 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
       } catch (error) {
         pendingEngine?.then((engine) => engine.destroy()).catch(() => undefined);
         if (disposed) return;
-        const message = error instanceof Error
-          ? error.message
-          : "\u9526\u9ca4\u6c60\u52a0\u8f7d\u5931\u8d25\uff0c\u8bf7\u5237\u65b0\u91cd\u8bd5";
+        const message =
+          error instanceof Error
+            ? error.message
+            : "\u9526\u9ca4\u6c60\u52a0\u8f7d\u5931\u8d25\uff0c\u8bf7\u5237\u65b0\u91cd\u8bd5";
         console.error("Failed to mount koi pond canvas", error);
         if (!disposed) {
           setReady(false);
@@ -236,7 +253,7 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
       engineRef.current?.destroy();
       engineRef.current = null;
     };
-  }, [performFeed, retryKey]);
+  }, [performFeed, retryKey, onClassic]);
 
   useEffect(() => {
     engineRef.current?.setWishes(wishes);
@@ -253,12 +270,12 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
     performFeed(
       typeof feedRequest.x === "number" && typeof feedRequest.y === "number"
         ? { x: feedRequest.x, y: feedRequest.y }
-        : engine.getDefaultFeedPoint()
+        : engine.getDefaultFeedPoint(),
     );
   }, [feedRequest, handledFeedRequestId, markFeedHandled, performFeed, ready]);
 
   return (
-    <div className={`relative ${className}`}>
+    <div data-sun={time} className={`relative ${className}`}>
       <div
         ref={containerRef}
         data-koi-ready={ready ? "true" : "false"}
@@ -267,28 +284,89 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
         className="aspect-[4/3] w-full cursor-pointer overflow-hidden"
       />
       {ready && (
-        <div className="pond-views flex flex-wrap items-center justify-center gap-1 py-2 text-xs font-bold text-[#52655b]" role="group" aria-label="池景与视角">
-          {(["a", "b", "classic"] as const).map(key => (
-            <button type="button" key={key} aria-pressed={garden === key}
-              className="min-h-10 rounded-full px-3 aria-pressed:bg-[#416558] aria-pressed:text-[#fffbeb] hover:underline"
-              onClick={() => {
-                if (garden === key) return;
-                const url = new URL(window.location.href);
-                for (const k of ["lotus", "lotusBed", "lotusDebug", "base"]) url.searchParams.delete(k);
-                url.searchParams.set("shore", key);
-                window.history.replaceState(window.history.state, "", url);
-                if (key !== "classic" && engineRef.current?.setGarden) {
-                  engineRef.current.setGarden(key);
-                  setGarden(key);
-                } else {
-                  setRetryKey(k => k + 1);
-                }
-              }}>{key === "a" ? "A 竹影" : key === "b" ? "B 花窗" : "原池"}</button>
-          ))}
+        <div
+          className="pond-views flex flex-wrap items-center justify-center gap-1 py-2 text-xs font-bold text-[#52655b]"
+          role="group"
+          aria-label="池景与视角"
+        >
           {garden !== "classic" && (
-            <button type="button" aria-pressed={oblique} className="pond-angle min-h-10 px-2 text-[#935035] hover:underline"
-              onClick={() => { engineRef.current?.setOblique?.(!oblique); setOblique(!oblique); }}>
-              {oblique ? "俯看全池" : "回到池边"}
+            <div className="pond-times" role="group" aria-label="光景">
+              {(["day", "dusk", "night"] as const).map((k) => {
+                const label = { day: "晴昼", dusk: "落霞", night: "星夜" }[k];
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={time === k}
+                    onClick={() => {
+                      setTime(k);
+                      engineRef.current?.setTime?.(k);
+                      const url = new URL(window.location.href);
+                      url.searchParams.set("light", k);
+                      window.history.replaceState(window.history.state, "", url);
+                    }}
+                  >
+                    <GardenArt name={k} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div className="pond-scenes flex">
+            {(["a", "b", "classic"] as const).map((key) => (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={garden === key}
+                aria-label={{ a: "A 竹影", b: "B 花窗", classic: "原池" }[key]}
+                className="min-h-10 rounded-full px-3 aria-pressed:bg-[#416558] aria-pressed:text-[#fffbeb] hover:underline"
+                onClick={() => {
+                  if (garden === key) return;
+                  const url = new URL(window.location.href);
+                  for (const k of ["lotus", "lotusBed", "lotusDebug", "base"]) url.searchParams.delete(k);
+                  url.searchParams.set("shore", key);
+                  window.history.replaceState(window.history.state, "", url);
+                  if (key !== "classic" && engineRef.current?.setGarden) {
+                    const swap = () => {
+                      engineRef.current?.setGarden?.(key);
+                      setGarden(key);
+                    };
+                    if (
+                      document.startViewTransition &&
+                      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                    ) {
+                      document.startViewTransition(swap);
+                    } else swap();
+                  } else {
+                    if (garden === "classic") window.scrollTo({ top: 0, behavior: "instant" });
+                    setRetryKey((k) => k + 1);
+                  }
+                }}
+              >
+                {garden !== "classic" && <GardenArt name={key} />}
+                <span>
+                  {garden === "classic"
+                    ? { a: "A 竹影", b: "B 花窗", classic: "原池" }[key]
+                    : { a: "竹影", b: "花窗", classic: "原池" }[key]}
+                </span>
+              </button>
+            ))}
+          </div>
+          {garden !== "classic" && (
+            <button
+              type="button"
+              aria-pressed={oblique}
+              className="pond-angle min-h-10 px-2 text-[#935035] hover:underline"
+              onClick={() => {
+                engineRef.current?.setOblique?.(!oblique);
+                setOblique(!oblique);
+              }}
+            >
+              <GardenArt name={oblique ? "top" : "low"} />
+              <span>{oblique ? "俯看全池" : "回到池边"}</span>
             </button>
           )}
         </div>
@@ -316,7 +394,10 @@ export function KoiPondCanvas({ className = "", onStatusChange }: KoiPondCanvasP
       ) : null}
       {!ready && !engineError ? (
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-sm font-bold tracking-wide text-[#a98b63]">
-          <span>{LOADING_TEXT}</span>
+          <div className="pond-loading">
+            <GardenArt name="classic" />
+            <span>{LOADING_TEXT}</span>
+          </div>
         </div>
       ) : null}
       {selectedWish ? (

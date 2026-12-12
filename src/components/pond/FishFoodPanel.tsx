@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { GardenArt } from "./GardenArt";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { usePondStore } from "@/src/stores/usePondStore";
 
@@ -13,9 +14,12 @@ export function FishFoodPanel({ disabled = false }: { disabled?: boolean }) {
   const closeBuyPrompt = usePondStore((state) => state.closeBuyPrompt);
   const intervalRef = useRef<number | null>(null);
 
-  useEffect(() => () => {
-    if (intervalRef.current !== null) window.clearInterval(intervalRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (intervalRef.current !== null) window.clearInterval(intervalRef.current);
+    },
+    [],
+  );
 
   function feedOnce() {
     requestFeedAt({ reason: "self" });
@@ -38,16 +42,29 @@ export function FishFoodPanel({ disabled = false }: { disabled?: boolean }) {
     <div className="garden-feeding">
       <div className="garden-feeding__balance">
         <BrandIcon name="pond" />
-        <div><p>我的鱼粮</p><p className="garden-feeding__number"><strong data-food-balance>{foodBalance}</strong><span>份</span></p></div>
+        <GardenArt name="feed" />
+        <div>
+          <p>我的鱼粮</p>
+          <p className="garden-feeding__number">
+            <strong key={foodBalance} data-food-balance>
+              {foodBalance}
+            </strong>
+            <span>份</span>
+          </p>
+        </div>
         <span className="garden-feeding__label">一粒小小的好运</span>
       </div>
       <button
         className="garden-button garden-feeding__button"
         disabled={disabled}
         onBlur={stopContinuousFeed}
-        onClick={(event) => { if (event.detail === 0) feedOnce(); }}
+        onClick={(event) => {
+          if (event.detail === 0) feedOnce();
+        }}
         onPointerCancel={stopContinuousFeed}
-        onPointerDown={(event) => { if (event.button === 0) startContinuousFeed(); }}
+        onPointerDown={(event) => {
+          if (event.button === 0) startContinuousFeed();
+        }}
         onPointerLeave={stopContinuousFeed}
         onPointerUp={stopContinuousFeed}
         type="button"
@@ -57,11 +74,17 @@ export function FishFoodPanel({ disabled = false }: { disabled?: boolean }) {
       <p className="garden-feeding__hint">每次 1 份 · 长按可连续投喂</p>
       {buyPromptOpen ? (
         <div className="garden-feeding__empty" role="status">
-          <p><strong>鱼粮用完啦</strong></p>
+          <p>
+            <strong>鱼粮用完啦</strong>
+          </p>
           <p>本地体验可模拟补充，不会产生真实支付。</p>
           <div>
-            <button className="garden-button" onClick={() => addFood(128)} type="button">模拟补充 128 份</button>
-            <button className="garden-text-link" onClick={closeBuyPrompt} type="button">稍后</button>
+            <button className="garden-button" onClick={() => addFood(128)} type="button">
+              模拟补充 128 份
+            </button>
+            <button className="garden-text-link" onClick={closeBuyPrompt} type="button">
+              稍后
+            </button>
           </div>
         </div>
       ) : null}

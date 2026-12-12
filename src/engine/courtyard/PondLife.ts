@@ -114,7 +114,7 @@ export class PondLife {
     this.options.onWishLeafClick(leaf.wish);
   }
   getDefaultFeedPoint() {
-    return this.boundary.randomPoint(54);
+    return this.boundary.clamp({ x: 724 + randomRange(-161, 161), y: 543 + randomRange(-64, 102) }, 54);
   }
   feedAt(p?: Point) {
     const origin = p && this.boundary.contains(p, 8) ? p : this.getDefaultFeedPoint();
@@ -122,6 +122,7 @@ export class PondLife {
     const count = Math.floor(randomRange(5, 8));
     for (let i = 0; i < count; i++) this.foods.push(new FoodPellet(origin, this.bounds, this.boundary));
     this.fish.forEach((f) => f.seekFoodAt(origin, this.foods, this.bounds, this.boundary));
+    return origin;
   }
   step(dt: number) {
     const { foods, flow, fish, bounds, boundary, leaves, waves } = this;

@@ -70,7 +70,9 @@ function flower() {
     ink.line(new V(), p, 0.016, "#ffc355");
     ink.oval(p, 0.035, 0.04, 0.035, "#ffed77");
   }
-  return ink.object();
+  const bloom = ink.object();
+  bloom.material.emissive.setRGB(0.103, 0.021, 0.017);
+  return bloom;
 }
 function wishLeaf() {
   const ink = new Ink();
@@ -103,6 +105,7 @@ export function lotuses(above: T.Group, under: T.Scene, life: PondLife) {
   const anchors = [3, 41, 65, 90];
   while (blooms.length < anchors.length) blooms.push(blooms[0].clone());
   const wishes = new T.InstancedMesh(wishLeaf(), paint(), DEFAULT_MAX_VISIBLE_WISH_LEAVES);
+  wishes.material.emissive.setRGB(0.61, 0.097, 0.009);
   let grain = new T.InstancedMesh(
     new T.IcosahedronGeometry(1, 1),
     new T.MeshLambertMaterial({ color: 0xaa5527 }),
@@ -145,7 +148,11 @@ export function lotuses(above: T.Group, under: T.Scene, life: PondLife) {
       obj.position.copy(
         pos(stem.anchor.x + stem.offset.x - 17, stem.anchor.y + stem.offset.y - 12, 13 + Math.sin(i + t) * 2),
       );
-      obj.rotation.set(0.17 * Math.sin(i + 0.67 * t), i * 2 + 0.022 * Math.sin(t + i), 0.12 * Math.cos(i + t));
+      obj.rotation.set(
+        0.17 * Math.sin(i + 0.67 * t),
+        i * 2 + 0.022 * Math.sin(t + i),
+        0.12 * Math.cos(i + t),
+      );
       obj.scale.setScalar([42, 36, 45, 36][i]);
     });
     petals.visible = moon;

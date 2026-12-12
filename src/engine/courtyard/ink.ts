@@ -113,8 +113,9 @@ export function paint() {
         "#include <project_vertex>",
         "#include <project_vertex>\nbrush=(modelMatrix*vec4(transformed,1.)).xyz;",
       );
+    shader.uniforms.tone = { value: mat.userData.tone ?? new T.Vector2() };
     shader.fragmentShader =
-      "varying vec3 brush;\n" +
+      "uniform vec2 tone; varying vec3 brush;\n" +
       shader.fragmentShader.replace(
         "#include <opaque_fragment>",
         `
@@ -132,6 +133,19 @@ export function paint() {
       float canopy = smoothstep(585.,850.,length(brush.xz*vec2(1.,1.21)));
       float shade = smoothstep(.08,.27,sin(.014*p.x+.33*mottled)+.77*cos(.019*p.y)+.61*mottled);
       outgoingLight *= (1.+.024*mottled)*mix(vec3(1.),vec3(.57,.76,.94),lawn*canopy*shade);
+      vec3 warm=mix(vec3(.78,.61,.8),vec3(1.36,.93,.63),sunBand*coverage);
+      outgoingLight*=mix(vec3(1.),warm,tone.x);
+      vec3 blue=pigment*mix(vec3(.044,.105,.275),vec3(.236,.39,.66),sunBand*coverage);
+      blue+=vec3(.006,.012,.045)+totalEmissiveRadiance;
+      outgoingLight=mix(outgoingLight,blue,tone.y);
+      // Windows use one of three dedicated pigments. Ribs and lattice stay dark.
+      float glass=min(distance(pigment,vec3(.048,.089,.098)),min(distance(pigment,vec3(.056,.1,.1)),distance(pigment,vec3(.021,.045,.058))));
+      float lamp = step(glass,.005)*step(96.,brush.y);
+      float lantern=step(266.,brush.y)*step(.55,pigment.r)*step(pigment.g,.145)*step(pigment.b,.052)*step(abs(brush.x+269.),102.);
+      float warmth=exp(-length((brush-vec3(-273.,336.,-426.))*vec3(.0066,.0052,.0052)));
+      outgoingLight+=pigment*warmth*vec3(1.65,.4,.05)*(tone.x*.67+tone.y);
+      outgoingLight=mix(outgoingLight,vec3(1.,.13+.44*pigment.g,.025)*(.73+.32*sunBand),lantern*(tone.x*.4+tone.y*.72));
+      outgoingLight=mix(outgoingLight,vec3(1.,.495,.081)*(.92+.08*mottled),lamp*smoothstep(.055,.48,tone.x+tone.y-.36*fract(floor(brush.x/84.)*.618))*(tone.y+.63*tone.x));
       #include <opaque_fragment>
     `,
       );

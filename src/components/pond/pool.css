@@ -1,27 +1,87 @@
-.garden-pond [data-koi-ready="false"] + div:not([role="alert"]) {
-  color: #244f47;
-}
+.garden-pond .garden-feeding .pond-art,
 .garden-pond .pond-quiet,
-.garden-pond:has([data-pond-view="classic"]) .pond-drag-tip {
+.garden-pond:not(.pond-stage) .pond-drag-tip {
   display: none;
 }
-/* The classic 4:3 illustration retains its original sidebar. */
-.garden-pond:has([data-pond-view]:not([data-pond-view="classic"]), [data-koi-ready="false"]) {
-  --pond-edge: clamp(18px, 2.6vw, 48px);
-  --pond-cream: #fff9e9;
-  --pond-shadow: 0 3px 0 #594e3736, 0 6px 22px #243f422b;
-  --pond-height: max(485px, calc(100svh - 77px));
-  background: #fffcf2;
-  & .garden-header__inner {
-    min-height: 76px;
-    padding-block: 5px;
+.pond-loading {
+  display: grid;
+  justify-items: center;
+  gap: 17px;
+  color: #255854;
+}
+.pond-loading svg {
+  width: 68px;
+  animation: koi-float 1.35s ease-in-out infinite alternate;
+  filter: drop-shadow(0 5px 5px #2f696a38);
+}
+@keyframes koi-float {
+  to {
+    transform: translateY(-8px) rotate(30deg);
   }
+}
+@keyframes garden-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+}
+@keyframes coin-turn {
+  0% {
+    transform: translateY(-6px) scale(1.2);
+    color: #ff8740;
+  }
+  60% {
+    transform: translateY(2px) scale(0.95);
+  }
+}
+@keyframes scene-choice {
+  0% {
+    transform: scale(0.82) rotate(-12deg);
+  }
+  55% {
+    transform: scale(1.09) rotate(6deg);
+  }
+}
+@keyframes sky-turn {
+  from {
+    transform: rotate(-65deg) scale(0.5);
+  }
+}
+@keyframes reveal-view {
+  from {
+    clip-path: circle(0% at 52% 57%);
+  }
+  to {
+    clip-path: circle(114% at 52% 57%);
+  }
+}
+@keyframes guide-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.pond-stage.garden-pond {
+  --pad: clamp(20px, 2.45vw, 46px);
+  --cream: #fff6dc;
+  --ink: #493621;
+  --lift: 0 2px 0 #d8ad74, 0 4px 0 #67412755, 0 6px 15px #25211b33, inset 0 2px #fffef4;
+  --size: 50px;
+  --water: max(515px, 100svh);
+  --spring: cubic-bezier(0.2, 0.83, 0.32, 1.35);
+  background: #fff9ed;
   & .garden-pond__layout {
     display: block;
     position: relative;
-    width: 100%;
-    padding: 0;
     max-width: none;
+    padding: 0;
+    width: 100%;
+    isolation: isolate;
   }
   & .garden-pond__water {
     width: 100%;
@@ -29,34 +89,46 @@
   }
   & [data-koi-ready] {
     aspect-ratio: auto;
-    height: var(--pond-height);
+    height: var(--water);
+    background: linear-gradient(#f8e5c1, #f9e7be 31%, #8acdc0);
     filter: none;
-    background: linear-gradient(#95d2ec, #d6efd5 40%, #89daca);
+  }
+  & .garden-pond__layout:has([data-koi-ready="true"]) {
+    view-transition-name: pond-view;
+    overflow-anchor: none;
   }
   & .garden-pond__intro {
     position: absolute;
-    top: var(--pond-edge);
-    left: var(--pond-edge);
-    z-index: 2;
+    top: min(var(--pad), 3vh);
+    left: var(--pad);
+    display: flex;
+    align-items: center;
+    gap: 16px;
     pointer-events: none;
+    z-index: 2;
     padding: 0;
     width: auto;
   }
   & .garden-pond__intro h1 {
-    color: #fffce8;
-    font-weight: bold;
-    font-size: clamp(32px, 3vw, 54px);
+    font-family: var(--garden-brush);
     margin: 0;
-    gap: 9px;
+    color: #fffceb;
+    gap: 10px;
+    font-size: clamp(35px, 3.5vw, 58px);
+    font-weight: bold;
+    letter-spacing: 0.06em;
     text-shadow:
-      0 2px 1px #28484785,
-      0 3px 15px #18454d70;
+      0 2px 0 #5d382c88,
+      0 3px 12px #331e3970;
+    transform: rotate(-3deg);
   }
   & .garden-seal {
-    background: #b5452c;
-    color: #fff4d8;
-    transform: rotate(6deg);
+    background: #be442e;
+    color: #ffeed7;
+    transform: rotate(8deg);
     text-shadow: none;
+    letter-spacing: 0;
+    box-shadow: 0 1px 4px #67202555;
   }
   &
     :is(
@@ -66,59 +138,198 @@
       .garden-pond__links a > span:last-child,
       .garden-feeding__label,
       .garden-feeding__button > span,
+      .garden-feeding__balance > .garden-icon,
       .garden-live
     ) {
     display: none;
   }
-  & .pond-views,
-  & .pond-quiet,
-  & .garden-feeding,
-  & .garden-pond__links a,
-  & .garden-pond__repay {
-    border-radius: 40px;
-    box-shadow: var(--pond-shadow);
-    background: var(--pond-cream);
-    border: 1px solid #fffff5;
-    color: #514e3c;
-  }
   & .pond-views {
-    position: absolute;
-    top: var(--pond-edge);
-    right: calc(var(--pond-edge) + 62px);
-    padding: 4px;
-    gap: 2px;
-    font-size: 14px;
+    display: contents;
+    color: var(--ink);
   }
-  & .pond-views button {
+  & .pond-art {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    transition: transform 0.38s var(--spring);
+    overflow: visible;
+  }
+  &
+    :is(
+      .pond-menu,
+      .pond-quiet,
+      .pond-times,
+      .pond-angle,
+      .garden-feeding,
+      .garden-pond__links a,
+      .garden-pond__repay
+    ) {
+    border-radius: 44px;
+    box-shadow: var(--lift);
+    background: linear-gradient(160deg, #fffcef, var(--cream));
+    color: var(--ink);
+    border: 1.5px solid #fff9db;
+  }
+  &
+    :is(
+      .pond-menu,
+      .pond-quiet,
+      .pond-angle,
+      .pond-scenes button,
+      .pond-times button,
+      .garden-pond__links a,
+      .garden-pond__repay,
+      .garden-feeding__button
+    ) {
     cursor: pointer;
-    padding: 0 16px;
-    border-radius: 28px;
+    transition:
+      transform 0.27s var(--spring),
+      color 0.22s,
+      background-color 0.22s;
+    touch-action: manipulation;
     text-decoration: none;
+    &:active {
+      transform: scale(0.92) translateY(2px);
+    }
   }
-  & .pond-views button:hover {
-    background: #e8e6cb;
-  }
-  & .pond-views button[aria-pressed="true"]:not(.pond-angle) {
-    background: #367463;
-    color: #fffdf2;
-  }
-  & .pond-angle {
-    color: #98512d;
+  & :is(.pond-menu, .pond-quiet) {
+    height: var(--size);
+    width: var(--size);
+    display: grid;
+    place-items: center;
+    pointer-events: auto;
   }
   & .pond-quiet {
     position: absolute;
-    top: var(--pond-edge);
-    right: var(--pond-edge);
-    width: 50px;
-    height: 50px;
+    right: var(--pad);
+    top: var(--pad);
+  }
+  & .pond-angle {
+    height: var(--size);
+    position: absolute;
+    top: var(--pad);
+    right: calc(var(--pad) + var(--size) + 12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 15px;
+    font-size: 14px;
+  }
+  & .pond-angle svg {
+    width: 25px;
+  }
+  & .pond-times {
+    display: flex;
+    align-items: center;
+    height: var(--size);
+    position: absolute;
+    top: var(--pad);
+    right: calc(var(--pad) + var(--size) + 148px);
+    padding: 3px;
+    gap: 1px;
+  }
+  & .pond-times button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding-inline: 7px;
+    border-radius: 30px;
+    overflow: hidden;
+  }
+  & .pond-times svg {
+    width: 27px;
+    height: 27px;
+  }
+  & .pond-times span {
+    flex-shrink: 0;
+    white-space: nowrap;
+    max-width: 0;
+    opacity: 0;
+    transition:
+      opacity 0.25s,
+      max-width 0.44s cubic-bezier(0.2, 0.72, 0.19, 1);
+    font-size: 14px;
+  }
+  & .pond-times button[aria-pressed="true"] {
+    background: #ffdb97;
+    box-shadow: inset 0 2px 2px #913c2730;
+  }
+  & .pond-times button[aria-pressed="true"] svg {
+    animation: sky-turn 0.48s var(--spring);
+  }
+  & .pond-times button[aria-pressed="true"] span {
+    max-width: 47px;
+    padding-inline: 3px 7px;
+    opacity: 1;
+  }
+  & [data-sun="night"] .pond-times button[aria-pressed="true"] {
+    background-color: #344364;
+    color: #fff6cf;
+  }
+  & [data-sun="day"] .pond-times button[aria-pressed="true"] {
+    background-color: #aeebdf;
+  }
+  & .pond-scenes {
+    position: absolute;
+    right: var(--pad);
+    top: 50%;
+    transform: translateY(-51%);
     display: grid;
-    place-items: center;
-    cursor: pointer;
+    gap: clamp(12px, 2.5vh, 24px);
+  }
+  & .pond-scenes button {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    min-width: 56px;
+    background: none;
+    padding: 0;
+    min-height: 0;
+  }
+  & .pond-scenes svg {
+    width: 54px;
+    height: 54px;
+    border: 3px solid #fff8d9;
+    background: #fffae7;
+    box-shadow:
+      0 3px 0 #ac7c45,
+      0 4px 12px #21213370;
+    border-radius: 50%;
+  }
+  & .pond-scenes span {
+    margin-top: -7px;
+    padding: 2px 9px 3px;
+    line-height: 1.3;
+    font-weight: 650;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    border-radius: 12px;
+    background: var(--cream);
+    box-shadow:
+      0 2px 0 #9d805e,
+      0 4px 9px #2121334a;
+    color: #513f29;
+    position: relative;
+  }
+  & .pond-scenes [aria-pressed="true"] svg {
+    box-shadow:
+      0 0 0 3px #e2a04b,
+      0 0 0 5px #fff5bf,
+      0 5px 16px #5021106b;
+    animation: scene-choice 0.5s var(--spring);
+  }
+  & .pond-scenes [aria-pressed="true"] span {
+    color: #fff5ce;
+    background: #a94425;
+    box-shadow: 0 2px 0 #762d21;
   }
   & .garden-pond__tools {
     position: absolute;
-    bottom: var(--pond-edge);
-    inset-inline: var(--pond-edge);
+    bottom: var(--pad);
+    inset-inline: var(--pad);
     display: flex;
     gap: 12px;
     align-items: center;
@@ -129,46 +340,58 @@
     pointer-events: auto;
   }
   & .garden-feeding {
-    padding: 6px 6px 6px 14px;
+    padding: 6px 6px 6px 12px;
     position: relative;
     display: flex;
-    gap: 20px;
+    gap: 18px;
     align-items: center;
     margin-right: auto;
   }
   & .garden-feeding__balance {
-    gap: 9px;
+    gap: 7px;
   }
-  & .garden-feeding__balance > .garden-icon {
-    width: 44px;
-    height: 44px;
+  & .garden-feeding__balance .pond-art {
+    display: block;
+    width: 52px;
+    height: 52px;
+    transform: rotate(-5deg);
+    margin-left: -1px;
+  }
+  & .garden-feeding__balance p {
+    color: #826844;
+    font-weight: 600;
   }
   & .garden-feeding__number {
     margin: 0;
+    gap: 5px;
   }
   & .garden-feeding__number strong {
-    font-size: 21px;
-    color: #754129;
+    font-size: 24px;
+    color: #714323;
+    animation: coin-turn 0.36s ease-out;
   }
   & .garden-feeding__button {
+    background: linear-gradient(#eb8047, #d0522c);
+    border: 1px solid #c44c22;
+    box-shadow:
+      inset 0 2px #ffaf65,
+      inset 0 -3px #ac3919;
+    color: #fffef6;
+    text-shadow: 0 1px #733416;
     margin: 0;
-    padding: 0 18px;
-    border-radius: 36px;
-    background: #ce5b34;
-    border-color: #ce5b34;
-    color: white;
+    padding: 0 22px;
+    min-height: 50px;
+    border-radius: 30px;
     width: auto;
-  }
-  & .garden-feeding__button:hover {
-    background: #b54b27;
+    font-size: 15px;
   }
   & .garden-feeding__hint {
     position: absolute;
     bottom: 100%;
     left: 0;
-    margin-bottom: 8px;
+    margin: 0 0 11px;
     color: white;
-    background: #224b45c9;
+    background: #263636d4;
     padding: 6px 14px;
     border-radius: 20px;
     visibility: hidden;
@@ -178,65 +401,79 @@
   }
   & .garden-feeding__empty {
     position: absolute;
-    bottom: calc(100% + 10px);
+    bottom: calc(100% + 8px);
     left: 0;
     width: min(304px, 90vw);
-    background: var(--pond-cream);
+    background: #fffae7;
     padding: 16px;
-    border-radius: 20px;
-    box-shadow: var(--pond-shadow);
+    border-radius: 22px;
+    box-shadow: var(--lift);
   }
   & .garden-pond__links {
     display: flex;
     gap: 12px;
     margin: 0;
   }
-  & .garden-pond__links a {
-    padding: 7px 18px 7px 11px;
-    gap: 5px;
-    font-size: 14px;
-    font-weight: 600;
-  }
+  & .garden-pond__links a,
   & .garden-pond__repay {
-    padding: 0 15px;
-    min-height: 54px;
+    min-height: 56px;
+    padding: 7px 17px 7px 11px;
+    gap: 6px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 650;
   }
-  & .garden-pond__tools a:hover,
-  & .pond-quiet:hover {
-    background: #fff1c7;
-    transform: translateY(-2px);
+  & .garden-pond__tools a svg {
+    width: 37px;
+    height: 37px;
   }
   & .garden-pond__caption {
     position: absolute;
-    bottom: calc(var(--pond-edge) + 12px);
-    left: 47%;
+    bottom: calc(var(--pad) + 13px);
+    left: 46%;
     transform: translateX(-50%);
-    font-size: 13px;
-    pointer-events: none;
-    border-radius: 24px;
-    background: #143e40a8;
-    color: #fffef3;
-    padding: 9px 18px;
+    padding: 9px 22px;
     white-space: nowrap;
+    font-size: 13px;
+    border-radius: 40px;
+    pointer-events: none;
+    color: #fffbee;
+    background: linear-gradient(90deg, transparent, #1e383bc2 10% 90%, transparent);
+    text-shadow: 0 1px 2px #14242c;
+  }
+  & .garden-pond__layout:has([data-koi-ready="true"]) {
+    & .garden-pond__caption {
+      animation: guide-fade 7s 1.7s both;
+    }
+    &
+      :is(
+        .garden-pond__tools,
+        .garden-pond__intro,
+        .pond-times,
+        .pond-angle,
+        .pond-quiet,
+        .pond-scenes button
+      ) {
+      animation: garden-rise 0.64s 0.24s var(--spring) backwards;
+    }
+    & .pond-scenes button:nth-child(2) {
+      animation-delay: 0.34s;
+    }
+    & .pond-scenes button:last-child {
+      animation-delay: 0.44s;
+    }
+  }
+  & .garden-pond__layout:has([data-koi-ready="false"]) :is(.garden-pond__tools, .garden-pond__caption) {
+    visibility: hidden;
   }
   &.garden-pond--quiet {
-    & .garden-pond__tools:has(.garden-feeding__empty) {
-      display: flex;
-    }
-    & .garden-pond__tools:has(.garden-feeding__empty) :is(.garden-pond__links, .garden-pond__repay) {
-      display: none;
-    }
     & .garden-pond__layout {
       position: fixed;
       inset: 0;
       z-index: 45;
-      --pond-height: 100dvh;
+      --water: 100dvh;
     }
     &
       :is(
-        .garden-header,
         .garden-tabbar,
         .garden-pond__intro,
         .garden-pond__tools,
@@ -246,127 +483,345 @@
       ) {
       display: none;
     }
+    & .garden-pond__tools:has(.garden-feeding__empty) {
+      display: flex;
+    }
+    & .garden-pond__tools:has(.garden-feeding__empty) :is(.garden-pond__links, .garden-pond__repay) {
+      display: none;
+    }
     & .pond-quiet {
-      opacity: 0.6;
+      opacity: 0.4;
     }
     & .pond-quiet:hover {
       opacity: 1;
     }
   }
-  @media (max-width: 1050px) {
+  & #pond-nav {
+    margin: 0;
+    inset: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+    background: #fffaf0;
+    border: 0;
+    color: inherit;
+  }
+  & #pond-nav::backdrop {
+    background: #13272b7d;
+    backdrop-filter: blur(4px);
+  }
+  & #pond-nav:popover-open {
+    animation: garden-rise 0.32s var(--spring);
+  }
+  & .garden-header {
+    background: #fffaf0;
+    position: static;
+  }
+  & #pond-nav > button {
+    border-radius: 100%;
+    width: 43px;
+    height: 43px;
+    display: block;
+    margin: 0 auto -22px;
+    position: relative;
+    cursor: pointer;
+    background: var(--cream);
+    color: #543b29;
+    box-shadow: var(--lift);
+    font-size: 26px;
+  }
+  @media (hover: hover) {
+    &
+      :is(
+        .garden-pond__tools a,
+        .pond-quiet,
+        .pond-angle,
+        .pond-menu,
+        .pond-scenes button,
+        .garden-feeding__button
+      ):hover:not(:active) {
+      transform: translateY(-4px);
+      filter: brightness(1.04);
+    }
+    &
+      :is(.garden-pond__tools a, .pond-times button, .pond-scenes button, .pond-angle, .garden-feeding):hover
+      svg {
+      transform: rotate(-9deg) scale(1.11);
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1412px) {
+    & .pond-times {
+      left: calc(48% - 85px);
+      right: auto;
+    }
+    & .garden-pond__intro h1 {
+      font-size: clamp(32px, 3.4vw, 48px);
+    }
+  }
+  @media (max-width: 1176px) {
     & .garden-pond__caption {
-      display: none;
+      bottom: calc(var(--pad) + 82px);
+      left: 50%;
     }
   }
   @media (max-width: 767px) {
-    --pond-height: clamp(348px, calc(100svh - 324px - env(safe-area-inset-bottom)), 135vw);
-    --pond-edge: 12px;
+    --pad: 14px;
+    --size: 43px;
+    --water: max(496px, calc(100svh - 71px - env(safe-area-inset-bottom)));
+    & .garden-pond__intro {
+      top: var(--pad);
+      gap: 8px;
+    }
     & .garden-pond__intro h1 {
-      font-size: 25px;
-      gap: 5px;
+      font-size: 27px;
     }
     & .garden-seal {
       display: none;
     }
-    & .pond-views {
-      right: 60px;
+    & .pond-times {
+      top: calc(var(--pad) + var(--size) + 13px);
+      left: var(--pad);
+      right: auto;
+      height: 39px;
+    }
+    & .pond-times button {
+      padding-inline: 5px;
+    }
+    & .pond-times svg {
+      width: 22px;
+      height: 22px;
+    }
+    & .pond-times span {
       font-size: 12px;
-      padding: 2px;
-      gap: 0;
     }
-    & .pond-views button {
-      min-height: 38px;
-      padding: 0 8px;
+    & .pond-angle {
+      padding: 0 10px;
+      gap: 3px;
+      font-size: 12px;
+      right: calc(var(--pad) + var(--size) + 8px);
     }
-    & .pond-quiet {
-      width: 44px;
-      height: 44px;
+    & .pond-angle svg {
+      width: 21px;
+    }
+    & .pond-scenes {
+      gap: 13px;
+      top: 60%;
+      right: 9px;
+    }
+    & .pond-scenes button {
+      min-width: 42px;
+    }
+    & .pond-scenes svg {
+      width: 39px;
+      height: 39px;
+      border-width: 2px;
+    }
+    & .pond-scenes span {
+      font-size: 10px;
+      margin-top: -5px;
+      padding-inline: 6px;
     }
     & .garden-pond__tools {
-      position: relative;
-      inset: auto;
       flex-wrap: wrap;
-      padding: 0 14px 14px;
-      gap: 10px;
       justify-content: center;
+      gap: 9px;
+      inset-inline: 11px;
+      max-width: 430px;
+      margin: auto;
+      bottom: 17px;
     }
     & .garden-feeding {
-      width: 100%;
+      padding: 4px 5px 4px 9px;
+      gap: 12px;
       margin: 0;
+      width: min(100%, 430px);
       justify-content: space-between;
+    }
+    & .garden-feeding__balance .pond-art {
+      width: 41px;
+      height: 41px;
+    }
+    & .garden-feeding__balance {
       gap: 4px;
     }
-    & .garden-feeding__hint {
-      visibility: visible;
-      position: static;
-      white-space: normal;
-      margin: 0;
-      max-width: 84px;
-      color: #79614f;
-      background: none;
-      padding: 0;
-    }
-    & .garden-feeding__empty {
-      left: 0;
-      z-index: 2;
-    }
-    &.garden-pond--quiet .garden-pond__tools {
-      position: absolute;
-      bottom: env(safe-area-inset-bottom);
-      left: 0;
-      right: 0;
-      top: auto;
+    & .garden-feeding__number strong {
+      font-size: 19px;
     }
     & .garden-feeding__button {
-      padding: 0 12px;
+      padding: 0 15px;
+      min-height: 44px;
+      font-size: 14px;
+      order: 2;
+    }
+    & .garden-feeding__hint {
+      position: static;
+      visibility: visible;
+      background: none;
+      font-size: 11px;
+      max-width: 85px;
+      padding: 0;
+      margin: 0;
+      color: #796141;
     }
     & .garden-pond__links {
+      gap: 9px;
+    }
+    & .garden-pond__links a,
+    & .garden-pond__repay {
+      font-size: 12px;
+      min-height: 43px;
+      padding: 4px 11px 4px 7px;
+      gap: 4px;
+    }
+    & .garden-pond__tools a svg {
+      width: 29px;
+      height: 29px;
+    }
+    & .garden-pond__caption {
+      bottom: 135px;
+      font-size: 11px;
+    }
+    & .garden-tabbar {
+      background: #fff9ed;
+    }
+  }
+  @media (max-height: 705px) and (max-width: 767px) {
+    & .pond-drag-tip {
+      display: none;
+    }
+    & .garden-pond__caption {
+      left: 46%;
+    }
+  }
+  @media (max-height: 515px) and (min-width: 560px) and (orientation: landscape) {
+    --pad: 11px;
+    --water: max(310px, 100svh);
+    --size: 40px;
+    & .garden-tabbar,
+    & .garden-feeding__hint,
+    & .garden-seal,
+    & .garden-pond__caption {
+      display: none;
+    }
+    & .garden-pond__intro {
+      gap: 8px;
+    }
+    & .garden-pond__intro h1 {
+      font-size: 25px;
+    }
+    & .pond-times {
+      top: var(--pad);
+      left: calc(46% - 68px);
+      right: auto;
+    }
+    & .pond-times svg {
+      width: 21px;
+    }
+    & .pond-times button {
+      padding-inline: 5px;
+    }
+    & .pond-times span {
+      font-size: 12px;
+    }
+    & .pond-angle {
+      font-size: 12px;
+      gap: 3px;
+      padding: 0 8px;
+    }
+    & .pond-scenes {
+      right: 11px;
       gap: 10px;
+      top: 51%;
     }
-    & .garden-pond__links a {
-      padding: 6px 12px 6px 8px;
-      font-size: 13px;
+    & .pond-scenes button {
+      min-width: 39px;
     }
-    & .garden-pond__links .garden-icon {
+    & .pond-scenes svg {
+      width: 35px;
+      height: 35px;
+      border-width: 2px;
+    }
+    & .pond-scenes span {
+      font-size: 10px;
+      margin-top: -6px;
+      padding-inline: 5px;
+    }
+    & .garden-pond__tools {
+      flex-wrap: nowrap;
+      max-width: none;
+      gap: 7px;
+      bottom: var(--pad);
+    }
+    & .garden-feeding {
+      padding: 3px 4px 3px 9px;
+      gap: 12px;
+      width: auto;
+      margin-right: auto;
+    }
+    & .garden-feeding__balance .pond-art {
       width: 32px;
       height: 32px;
     }
-    & .garden-pond__repay {
-      min-height: 46px;
-      gap: 4px;
-      padding: 0 13px;
+    & .garden-feeding__number strong {
+      font-size: 17px;
+    }
+    & .garden-feeding__button {
+      padding: 0 12px;
+      min-height: 39px;
       font-size: 13px;
     }
-    & .garden-pond__caption {
-      display: flex;
-      position: static;
-      transform: none;
-      justify-content: center;
-      background: none;
-      color: #536956;
+    & .garden-pond__links {
+      gap: 7px;
+    }
+    & .garden-pond__links a,
+    & .garden-pond__repay {
       font-size: 12px;
-      padding: 10px;
+      min-height: 40px;
+      padding: 4px 10px 4px 6px;
+      gap: 4px;
+    }
+    & .garden-pond__tools a svg {
+      width: 25px;
+      height: 25px;
     }
   }
-  @media (max-width: 380px) {
-    & .garden-pond__intro {
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
+  @media (max-width: 355px) {
+    --pad: 9px;
     & .garden-pond__tools {
-      padding-inline: 5px;
+      inset-inline: 5px;
       gap: 6px;
     }
     & .garden-pond__links {
       gap: 6px;
     }
-    & .garden-pond__links a {
-      padding-inline: 5px 9px;
-    }
+    & .garden-pond__links a,
     & .garden-pond__repay {
-      padding: 0 9px;
+      padding-inline: 5px 8px;
     }
+    & .garden-feeding {
+      gap: 3px;
+    }
+    & .garden-feeding__button {
+      padding-inline: 10px;
+    }
+  }
+}
+::view-transition-image-pair(pond-view) {
+  isolation: auto;
+}
+::view-transition-new(pond-view) {
+  animation: reveal-view 0.68s cubic-bezier(0.32, 0.12, 0.23, 1) both;
+  mix-blend-mode: normal;
+}
+::view-transition-old(pond-view) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-pond *,
+  .garden-pond *::before,
+  .garden-pond *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

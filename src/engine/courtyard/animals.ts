@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Ink, V, tau, tint, offset, pos } from "./ink";
 import type { PondLife } from "./PondLife";
+import type { pondMotion } from "./motion";
 import { seat } from "./gardens";
 
 function pivot(scene: T.Object3D, name: string, p?: T.Vector3) {
@@ -98,11 +99,13 @@ export function kitten(scene: T.Group) {
   scene.scale.setScalar(345);
   head.rotation.x = -0.78;
   let gaze = 0;
-  return (life: PondLife, dt: number, tilt: number, moon: boolean) => {
+  return (life: PondLife, dt: number, tilt: number, moon: boolean, joy = 0) => {
     scene.position.copy(seat(moon));
-    scene.rotation.y = moon ? -0.32 : 0.32;
+    scene.position.y += joy * 10;
+    scene.rotation.y = (moon ? -0.32 : 0.32) * (1 - 0.74 * joy);
     const arm = moon ? pawB : pawA;
-    (moon ? pawA : pawB).rotation.x = -0.21;
+    (moon ? pawA : pawB).rotation.set(-0.21, 0, 0);
+    arm.rotation.z = (moon ? -1 : 1) * 0.64 * joy;
     const t = life.elapsed;
     if (!life.fish[gaze] || Math.floor(t / 7) !== Math.floor((t - dt) / 7))
       gaze = (gaze + 1) % life.fish.length;
@@ -112,16 +115,16 @@ export function kitten(scene: T.Group) {
     head.rotation.y = T.MathUtils.damp(head.rotation.y, yaw, 2, dt);
     arm.rotation.x = T.MathUtils.damp(
       arm.rotation.x,
-      life.foods.length ? -1.12 : -0.42 + 0.16 * Math.sin(t * 1.1),
+      (life.foods.length ? -1.12 : -0.42 + 0.16 * Math.sin(t * 1.1)) - joy * (life.foods.length ? 0.86 : 1.6),
       5,
       dt,
     );
     head.rotation.x = -0.776 + 0.593 * tilt + 0.035 * Math.sin(t * 1.54) + (life.foods.length ? 0.16 : 0);
-    head.rotation.z = 0.062 * Math.sin(t * 0.83);
+    head.rotation.z = 0.062 * Math.sin(t * 0.83) + (moon ? -1 : 1) * joy * 0.22;
     head.position.y = 0.63 + 0.004 * Math.sin(t * 2.4);
-    tail.rotation.y = 0.46 * Math.sin(t * 1.81) + 0.13 * Math.sin(t * 3);
+    tail.rotation.y = 0.46 * Math.sin(t * 1.81) + 0.13 * Math.sin(t * 3) + joy * Math.sin(t * 14) * 0.4;
     const blink = 1 - 0.91 * Math.exp(-(((t % 4.3) - 3.6) ** 2) / 0.006);
-    eyes.forEach((o) => (o.scale.y = blink));
+    eyes.forEach((o) => (o.scale.y = blink * (1 - 0.87 * T.MathUtils.smoothstep(joy, 0.49, 0.89))));
   };
 }
 
@@ -244,17 +247,34 @@ function koiBody(id: number) {
   );
   return { mesh, shadow, rest, verts };
 }
-export function school(under: T.Scene, life: PondLife) {
+export function school(
+  under: T.Scene,
+  garden: T.Group,
+  life: PondLife,
+  motion: ReturnType<typeof pondMotion>,
+) {
   const koi = life.fish.map((_, i) => koiBody(i));
   koi.forEach((k) => under.add(k.mesh, k.shadow));
+  // Reuse the same deformed geometry across the refraction and airborne passes.
+  const air = koi.map(({ mesh }) => {
+    mesh.material.userData.koi = true;
+    const twin = mesh.clone();
+    twin.visible = false;
+    twin.castShadow = false;
+    garden.add(twin);
+    return twin;
+  });
   const phase = koi.map((_, i) => i * 1.9);
-  return (dt: number) => {
+  return (dt: number, still: boolean) => {
     life.fish.forEach((f, i) => {
       const { mesh, verts, rest, shadow } = koi[i];
+      const u = motion.leap(i, still);
+      const flying = u > 0 && u < 1;
+      const arc = 4 * u * (1 - u);
       const heading = f.view.rotation;
       const speed = Math.hypot(f.velocity.x, f.velocity.y);
       const size = life.lengths[i] * 1.16;
-      phase[i] += dt * (3.2 + 0.052 * speed);
+      phase[i] += dt * (3.2 + 0.052 * speed + 10 * arc);
       const bend = 0.043 + Math.min(0.086, speed * 0.00094);
       for (let j = 0; j < verts.count; j++) {
         const x = rest.getX(j),
@@ -263,15 +283,30 @@ export function school(under: T.Scene, life: PondLife) {
         const wave = phase[i] - u * 5.3;
         const dz = bend * Math.sin(wave) * u * u;
         const slope = bend * (2 * u * Math.sin(wave) - 5.3 * u * u * Math.cos(wave));
-        verts.setXYZ(j, x + slope * z, rest.getY(j) + f.peckAmount * x * 0.14, z + dz);
+        verts.setXYZ(j, x + slope * z, rest.getY(j) + f.peckAmount * x * 0.14 - arc * x * x * 0.46, z + dz);
       }
       verts.needsUpdate = true;
-      const y = -28 + Math.sin(life.elapsed * 1.7 + i) * 6 + f.peckAmount * 16;
+      const y = -28 + Math.sin(life.elapsed * 1.7 + i) * 6 + f.peckAmount * 16 + 155 * arc;
       mesh.position.copy(pos(f.position.x, f.position.y, y));
       mesh.scale.set(size, size * 1.12, size * 1.14);
-      mesh.rotation.set(0, -Math.atan2(Math.sin(heading) * 1.12, Math.cos(heading)), 0);
-      shadow.position.copy(mesh.position).add(new V(9, -36, 9));
-      shadow.rotation.copy(mesh.rotation);
+      const yaw = -Math.atan2(Math.sin(heading) * 1.12, Math.cos(heading));
+      const pitch = flying ? Math.atan2(435 * (1 - 2 * u), 164) * Math.min(1, arc * 4) : 0;
+      mesh.rotation.set(0, yaw, pitch, "YXZ");
+      const twin = air[i];
+      twin.visible = flying;
+      if (flying) {
+        const surge = 47 * Math.sin((u - 0.5) * Math.PI) * Math.min(1, arc * 2.8);
+        mesh.position.x += Math.cos(yaw) * surge;
+        mesh.position.z -= Math.sin(yaw) * surge;
+        twin.position.copy(mesh.position);
+        twin.rotation.copy(mesh.rotation);
+        twin.scale.copy(mesh.scale);
+      }
+      mesh.visible = y < 0.54 * size * Math.abs(Math.sin(pitch)) + 0.13 * size;
+      motion.cross(i, mesh.position);
+      shadow.position.set(mesh.position.x + 9 + arc * 32, -64, mesh.position.z + 9);
+      shadow.rotation.set(0, yaw, 0);
+      shadow.material.opacity = 0.33 - 0.2 * arc;
       shadow.scale.set(size * 0.413, 0.8, size * 0.091);
     });
   };

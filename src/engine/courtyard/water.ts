@@ -20,6 +20,7 @@ const fragmentShader = `
   uniform sampler2D submerged,mirror,wake;
   uniform vec2 resolution;
   uniform float seconds;
+  uniform vec2 tone;
   uniform vec2 inlet;
   uniform vec2 outlet;
   float line(float x,float k){return smoothstep(1.-k,1.,x);}
@@ -59,6 +60,16 @@ const fragmentShader = `
     c+=vec3(.9,1.,1.)*(.44*sun+.45*sparkle+.073*line(a.x,.033)*line(a.y,.4)+ripples+.29*max(0.,ring));
     c+=vec3(.7,.89,.97)*(.12*exp(-length(p-outlet)*.015)+.35*exp(-r*.051));
     c=mix(c,below*vec3(1.,.975,.98),pigment*.84);
+    // A moving ribbon under the sun and moon, broken by the same waves as the reflections.
+    vec3 viewRay=normalize(cameraPosition-world);
+    float lane=(viewRay.x+.258+normal.x*.071)*10.;
+    float shimmer=exp(-lane*lane)*smoothstep(.6,1.3,sin(p.y*.216+current.x*1.8+t*.6)+.64*detail.y)*(.68+.32*current.y);
+    vec3 dusk=c*vec3(1.02,.85,.78)+vec3(.024,.007,.021);
+    dusk+=vec3(1.,.524,.14)*(.48*shimmer+.083*exp(-lane*lane*.41))*(1.-pigment);
+    vec3 night=c*mix(vec3(.032,.18,.45),vec3(.88,.79,1.),pigment)+vec3(.002,.007,.05);
+    night+=vec3(.4,.86,1.)*(.39*shimmer+.039*focus+.52*sun+.55*sparkle+.82*ripples)*(1.-pigment);
+    c=mix(c,dusk,tone.x);
+    c=mix(c,night,tone.y);
     // Short-lived sun stars in world space. The glints stay on the pond during a pan.
     vec2 cell=p/vec2(103.,108.);
     float seed=fract(dot(floor(cell),vec2(.7521,.4593)));
@@ -80,7 +91,7 @@ export class ClearWater {
   private wake: T.CanvasTexture;
   readonly mesh;
   private last = -1;
-  constructor(life: PondLife) {
+  constructor(life: PondLife, tone: T.Vector2) {
     this.wake = new T.CanvasTexture(life.waves.displacement.texture.source.resource as HTMLCanvasElement);
     this.wake.flipY = false;
     this.wake.generateMipmaps = false;
@@ -88,6 +99,7 @@ export class ClearWater {
     const point = (p: { x: number; y: number }) => new T.Vector2(p.x - 724, (p.y - 543) * 1.12);
     const material = new T.ShaderMaterial({
       uniforms: {
+        tone: { value: tone },
         resolution: { value: new T.Vector2() },
         seconds: { value: 0 },
         submerged: { value: this.below.texture },
