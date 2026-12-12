@@ -17,7 +17,7 @@ const sourceRoots = [
   "src/engine",
 ];
 const sourceExtensions = new Set([".css", ".js", ".jsx", ".ts", ".tsx"]);
-const assetUrlPattern = /\/assets\/[A-Za-z0-9._/-]+\.(?:avif|gif|hdr|jpe?g|mp4|png|svg|webm|webp)/g;
+const assetUrlPattern = /\/assets\/[A-Za-z0-9._/-]+\.(?:avif|gif|glb|hdr|jpe?g|mp4|png|svg|webm|webp)/g;
 const implicitIgnorePaths = new Set([".assetsignore", "_headers", "_redirects"]);
 
 function toPosix(value) {
