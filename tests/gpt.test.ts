@@ -5,6 +5,7 @@ import { GET } from "@/app/api/health/route";
 import { mockGenerationResult as essay } from "@/data/mock";
 import { isGenerationApiResponse } from "@/lib/generated-result";
 import { parseGptEssay } from "@/lib/gpt";
+import { resetRateLimitFallbackForTests } from "@/lib/rate-limit";
 
 const submit = () => POST(new Request("https://miaomiao.eren9523.fun/api/generate", {
   method: "POST",
@@ -17,6 +18,7 @@ const submit = () => POST(new Request("https://miaomiao.eren9523.fun/api/generat
 }));
 
 beforeEach(() => {
+  resetRateLimitFallbackForTests();
   vi.stubEnv("ESSAY_PROVIDER", "openai");
   vi.stubEnv("OPENAI_API_KEY", "");
   vi.stubEnv("DEEPSEEK_API_KEY", "");
@@ -71,6 +73,40 @@ describe("GPT essay delivery", () => {
     expect(body.code).toBe("provider_unavailable");
     expect(body.result).toBeUndefined();
     expect(JSON.stringify([body,errors.mock.calls])).not.toContain("private draft");
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("uses Workers-compatible manual redirects and stops on 307", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "never-in-results");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(fetch).mockResolvedValue(Response.redirect("https://example.invalid/", 307));
+    const response = await submit();
+    expect(fetch).toHaveBeenCalledWith("https://api.openai.com/v1/responses",
+      expect.objectContaining({ redirect: "manual", cache: "no-store" }));
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(response.status).toBe(502);
+    expect((await response.json()).code).toBe("provider_unavailable");
+  });
+
+  it.each([
+    [429, "insufficient_quota", "provider_quota"],
+    [429, "credit_balance_exhausted", "provider_quota"],
+    [429, "project_spend_limit_exceeded", "provider_quota"],
+    [429, "rate_limit_exceeded", "provider_busy"],
+    [403, "access_denied", "provider_access"],
+    [400, "invalid_json_schema", "provider_request"],
+  ] as const)("classifies HTTP %i %s without exposing the upstream body", async (status, reason, code) => {
+    vi.stubEnv("OPENAI_API_KEY", "never-in-results");
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(fetch).mockResolvedValue(Response.json({
+      error: { code: reason, message: "private draft" },
+    }, { status }));
+    const response = await submit();
+    const body = await response.json();
+    expect(response.status).toBe(502);
+    expect(body.code).toBe(code);
+    expect(body.message).toContain("输入已保留");
+    expect(JSON.stringify([body, errors.mock.calls])).not.toContain("private draft");
     expect(fetch).toHaveBeenCalledOnce();
   });
 

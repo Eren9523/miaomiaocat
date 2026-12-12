@@ -62,6 +62,40 @@ export function parseGptEssay(raw: unknown): GenerationResult {
   return value;
 }
 
+const apiMessages = {
+  provider_access: "写作服务暂时无法访问所选模型，请联系站点管理员。你的输入已保留。",
+  provider_quota: "写作服务的 API 额度或用量上限已到，请联系站点管理员。你的输入已保留。",
+  provider_busy: "写作服务当前请求较多，请稍后重试。你的输入已保留。",
+  provider_request: "写作服务未接受这次请求，请联系站点管理员。你的输入已保留。",
+  provider_unavailable: "写作服务暂时不可用，请稍后再试。你的输入已保留。",
+};
+
+export class EssayApiError extends Error {
+  constructor(readonly status: number, readonly code: keyof typeof apiMessages) {
+    super(apiMessages[code]);
+  }
+}
+
+async function classifyFailure(response: Response) {
+  const { status } = response;
+  if (status === 429) {
+    const data: unknown = await response.json().catch(() => null);
+    const reason = record(data) && record(data.error) ? data.error.code : undefined;
+    if (typeof reason === "string") {
+      if (["insufficient_quota", "credit_balance_exhausted", "billing_hard_limit_reached",
+           "organization_spend_limit_exceeded", "project_spend_limit_exceeded"].includes(reason)) {
+        return new EssayApiError(status, "provider_quota");
+      }
+      if (["rate_limit_exceeded", "slow_down"].includes(reason)) {
+        return new EssayApiError(status, "provider_busy");
+      }
+    }
+  }
+  if ([401, 403, 404].includes(status)) return new EssayApiError(status, "provider_access");
+  if ([400, 422].includes(status)) return new EssayApiError(status, "provider_request");
+  return new EssayApiError(status, "provider_unavailable");
+}
+
 export async function requestGptEssay(
   payload: GenerationRequestPayload,
 ): Promise<GenerationResult> {
@@ -77,7 +111,8 @@ export async function requestGptEssay(
   const key = process.env.OPENAI_API_KEY?.trim();
   if (!key) throw new Error("Missing OpenAI key");
   const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST", redirect: "error", cache: "no-store", signal,
+    // Workers rejects redirect: "error". Return 3xx to the !ok check without forwarding credentials.
+    method: "POST", redirect: "manual", cache: "no-store", signal,
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: directModel, input: messages, store: false,
@@ -85,7 +120,7 @@ export async function requestGptEssay(
       text: { format: { type: "json_schema", name: "cet_essay", schema, strict: true } },
     }),
   });
-  if (!response.ok) throw new Error("OpenAI HTTP " + response.status);
+  if (!response.ok) throw await classifyFailure(response);
   const raw: unknown = await response.json();
   if (record(raw) && record(raw.usage)) {
     const { input_tokens, output_tokens } = raw.usage;

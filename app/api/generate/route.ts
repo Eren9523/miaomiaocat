@@ -1,6 +1,6 @@
 import { mockGenerationResult } from "@/data/mock";
 import { requestEssayFromDeepSeek } from "@/lib/deepseek";
-import { generationStatus, requestGptEssay } from "@/lib/gpt";
+import { EssayApiError, generationStatus, requestGptEssay } from "@/lib/gpt";
 import { appPersistence } from "@/lib/persistence";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { readJsonBody } from "@/lib/request-json";
@@ -138,7 +138,12 @@ export async function POST(request: Request) {
     else result = await requestGptEssay(payload);
   } catch (error) {
     // Provider errors may include submitted text. Log only the category.
-    const code = error instanceof Error && /^(Invalid essay structure|Incomplete generation|No final text|OpenAI HTTP \d{3}|Missing provider configuration)$/.test(error.message)
+    if (error instanceof EssayApiError) {
+      const { code, status, message } = error;
+      console.error("Essay generation failed", { provider, code, status, requestId });
+      return jsonResponse({ code, message, requestId }, requestId, { status: 502 });
+    }
+    const code = error instanceof Error && /^(Invalid essay structure|Incomplete generation|No final text|Missing provider configuration)$/.test(error.message)
       ? error.message : error instanceof SyntaxError ? "invalid_json" : "provider_failure";
     console.error("Essay generation failed", { provider, code, requestId });
     return jsonResponse(
