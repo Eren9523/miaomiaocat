@@ -69,7 +69,7 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
     savedGeneration?.provider === "deepseek"
       ? "DeepSeek 生成"
       : savedGeneration?.provider === "mock"
-        ? "本地示例"
+        ? "示例模式"
         : "写作示例";
 
   async function handleCopy(kind: "full" | "memo") {

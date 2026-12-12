@@ -77,7 +77,8 @@ void main() {
   float travel = mix(inletTravel, outletTravel, uOutlet) - uTime * mix(2.2, 1.15, uOutlet);
   float grain = noise(vec2(across * 7.0, travel));
   float bend = noise(vec2(across * 3.0 + 12.0, travel * 0.7));
-  float filament = pow(max(0.0, sin(across * 13.0 + bend * 2.1)), 6.0);
+  float stream = across * 12.0 + bend * 1.6 + 0.42 * sin(travel * 2.8 + across * 4.2);
+  float filament = pow(max(0.0, sin(stream)), 7.0);
   float broken = smoothstep(0.32, 0.78, grain);
   float glint = filament * broken;
 
@@ -88,13 +89,18 @@ void main() {
   float safeSample = max(texture(uWaterMask, uv + offset * side).a, channelWater(shifted));
   vec4 water = mix(original, shifted, safeSample * 0.8);
   vec3 rgb = water.rgb / max(water.a, 0.001);
-  rgb *= 1.0 - broken * filament * 0.06;
-  rgb = mix(rgb, vec3(0.88, 0.95, 0.91), glint * mix(0.32, 0.2, uOutlet) * uDefinition);
+  vec3 sky = vec3(0.89, 0.99, 0.96);
+  float edge = smoothstep(0.58,0.74,abs(across)) * (1.0 - smoothstep(0.74,0.91,abs(across)));
+  float refraction = 0.5 + 0.5 * sin(stream - 0.9);
+  rgb *= mix(vec3(0.90,1.03,1.04), vec3(1.04,1.10,1.09),refraction);
+  rgb = mix(rgb, sky, (glint * 0.39 + edge * broken * 0.21) * uDefinition);
 
-  float landing = exp(-pow((y - 0.91) / 0.075, 2.0));
+  // A signed square avoids the undefined result of pow(negative, 2.0) on mobile.
+  float fall = (y - 0.89 + across * across * 0.075 + (bend - 0.5) * 0.085) / 0.092;
+  float landing = exp(-fall * fall);
   float flecks = smoothstep(0.56, 0.8, noise(vec2(across * 13.0, uTime * 2.4)));
-  rgb = mix(rgb, vec3(0.91, 0.96, 0.92), landing * flecks * 0.27 * (1.0 - uOutlet) * uDefinition);
-  float alpha = mask * water.a;
+  rgb = mix(rgb, sky, landing * (0.10 + flecks * 0.36) * (1.0 - uOutlet) * uDefinition);
+  float alpha = mask * water.a * mix(0.86, 0.24 + 0.41 * glint, smoothstep(0.74, 1.36, y));
   if (uOutlet > 0.5) {
     alpha *= glint * 0.18 * uDefinition;
     rgb = vec3(0.88, 0.95, 0.91);

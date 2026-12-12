@@ -90,9 +90,14 @@ for (const route of pageRoutes) {
     `${route} did not return HTML`,
   );
   routeResults.push({ route, status: response.status });
+  const html = await response.text();
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  if (canonical) {
+    assert(new URL(canonical).pathname === route, `${route} canonical points to ${canonical}`);
+  }
 
   if (route === "/") {
-    homeHtml = await response.text();
+    homeHtml = html;
     assert(
       response.headers.get("content-security-policy")?.includes("default-src 'self'"),
       "Home page is missing the expected Content-Security-Policy",
@@ -160,6 +165,17 @@ for (const size of ["192x192", "512x512"]) {
     `${size} manifest icon has an unexpected content type`,
   );
 }
+
+const environmentSizes = await Promise.all(
+  ["bed", "rim", "flowers", "grasses"].map(async (layer) => {
+    const asset = await request(options.baseUrl, `/assets/pond-lotus/${layer}-garden.webp`);
+    assert(asset.status === 200, `Missing garden pond layer: ${layer}`);
+    assert(asset.headers.get("content-type")?.includes("image/webp"), `Invalid garden layer: ${layer}`);
+    return (await asset.arrayBuffer()).byteLength;
+  }),
+);
+const gardenBytes = environmentSizes.reduce((total, size) => total + size, 0);
+assert(gardenBytes < 1_050_000, `Garden environment exceeds its budget (${gardenBytes} bytes)`);
 
 const mobilePondBaseResponse = await request(
   options.baseUrl,
@@ -325,6 +341,7 @@ console.log(
       legacyPondRedirect: "308_to_/koi-pond",
       faviconBudget: `${faviconBytes.byteLength}_bytes`,
       manifest: "ok",
+      gardenEnvironmentBudget: `${gardenBytes}_bytes_4_files`,
       mobileGrassBudget: `${mobileGrassBytes}_bytes_13_files`,
       mobileLotusLeavesBudget: `${mobileLotusLeavesBytes.byteLength}_bytes`,
       mobilePondBaseBudget: `${mobilePondBaseBytes.byteLength}_bytes`,

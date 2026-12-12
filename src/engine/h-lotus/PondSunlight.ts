@@ -105,12 +105,19 @@ void main() {
   float sunMask = sunlightAt(lightUv, uTime, uWeather) * clamp(1.0 - shadow * 1.7, 0.0, 1.0);
   vec2 focusedLight = vec2(core, shoulder) * uStrength * uCausticsEnabled * focusCoverage;
   vec4 bed = texture(uBed, bedUv);
-  vec3 albedo = bed.rgb / max(bed.a, 0.0001);
+  // Filter only the submerged pigment. The koi, water glints and flowers
+  // remain full resolution. Sample premultiplied colors at the bank.
+  vec2 grain = vec2(2.6, 2.6) / vec2(textureSize(uBed, 0));
+  vec4 wash = (texture(uBed, bedUv + grain) + texture(uBed, bedUv - grain)
+            + texture(uBed, bedUv + vec2(grain.x, -grain.y))
+            + texture(uBed, bedUv + vec2(-grain.x, grain.y))) * 0.25;
+  vec4 mineral = mix(bed, wash, 0.72 * focusCoverage);
+  vec3 albedo = mineral.rgb / max(mineral.a, 0.0001);
   vec3 color = illuminateBed(albedo, sunMask, focusedLight);
   if (uDepthEnabled > 0.5) {
     float sharpFocus = max(0.0, density * 16.0 - 1.05);
     // Soft roll-off keeps the caustic cores translucent in shallow water.
-    float peakEnergy = 1.9 * (1.0 - exp(-0.78 * sharpFocus));
+    float peakEnergy = 1.65 * (1.0 - exp(-0.82 * sharpFocus));
     float softEnergy = 0.12 * (1.0 - exp(-broadFocus * 0.65));
     float focusEnergy = (peakEnergy + softEnergy) * uSunFocus * uStrength * uCausticsEnabled * focusCoverage;
     float opticalDistance = bedDepth * uOpticalDepth;
@@ -118,7 +125,8 @@ void main() {
     float canopy = smoothstep(0.1, 0.68, length((vUv - vec2(0.42, 0.38)) * vec2(1.13,1.0)));
     float dapple = cloudNoise(vUv * 9.0 + vec2(0.0, uTime * 0.022));
     float shade = canopy * (0.40 + 0.60 * dapple);
-    radiance *= mix(vec3(0.76,1.04,1.05), vec3(0.21,0.51,0.60),shade);
+    radiance *= mix(vec3(0.84,1.08,1.03), vec3(0.25,0.59,0.66),shade);
+    radiance += vec3(0.004,0.018,0.021) * bedDepth;
     radiance *= 1.0 - min(0.56, shadow * 1.15);
     color = displayWaterRadiance(radiance);
   }

@@ -45,10 +45,17 @@ void main() {
   float sky = smoothstep(0.48,0.77,cloudNoise(skyUv * vec2(6.0,4.5) + vec2(uTime * 0.017,3.8)));
   float crest = smoothstep(0.045,0.34,length(impulse));
   float sparkle = pow(max(0.0,dot(normal,halfLight)), 1200.0);
+  // Short, wind-broken reflections through the open part of the canopy.
+  // Offset with the ripple field, so a passing tail scatters the highlights.
+  vec2 wind = (vUv + flow * 0.013 + impulse * 0.032) * vec2(49.0,139.0);
+  wind.y += sin(wind.x * 0.84 + uTime * 0.73) * 0.66 + wind.x * 0.19;
+  float reach = 1.0 - smoothstep(0.10, 0.40, abs(vUv.x - 0.42 + (vUv.y - 0.48)*0.48));
+  float streaks = cloudNoise(wind + vec2(0.29, -0.52) * uTime);
+  float flash = smoothstep(0.78, 0.99, streaks) * reach * sun;
   float alpha = wet * (min(0.055, fresnel * 0.32 + sky * sun * 0.048)
     + 0.27 * crest * smoothstep(-0.08,0.15,impulse.y - impulse.x)
-    + 0.23 * sparkle * sun * sky);
-  vec3 reflected = mix(vec3(0.64, 0.87, 0.96), vec3(1.0, 1.0, 0.90), max(crest,glint * sun));
+    + 0.23 * sparkle * sun * sky + 0.24 * flash);
+  vec3 reflected = mix(vec3(0.64, 0.87, 0.96), vec3(1.0, 1.0, 0.90), max(max(crest, flash),glint * sun));
   finalColor = vec4(reflected * alpha, alpha);
 }`;
 

@@ -11,7 +11,7 @@ const publicSiteUrl = resolvePublicSiteUrl();
 export const metadata: Metadata = {
   ...(publicSiteUrl
     ? {
-        alternates: { canonical: "/" },
+        alternates: { canonical: "./" },
         metadataBase: publicSiteUrl,
       }
     : {}),
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     siteName: APP_NAME,
     type: "website",
-    ...(publicSiteUrl ? { url: "/" } : {}),
+    ...(publicSiteUrl ? { url: "./" } : {}),
   },
   twitter: {
     card: "summary",

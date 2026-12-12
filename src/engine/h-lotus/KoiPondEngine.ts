@@ -138,6 +138,7 @@ function formatAssetError(error: unknown) {
 
 export class KoiPondEngine {
   private readonly app = new Application();
+  private visibility: IntersectionObserver | null = null;
   private readonly container: HTMLElement;
   private readonly onFeedRequest: (point: Point) => void;
   private readonly onWishLeafClick: (wish: PondWish) => void;
@@ -275,6 +276,7 @@ export class KoiPondEngine {
         this.flowField
       );
       this.leaves.push(leaf);
+      if (this.layeredBed) leaf.view.hitArea = new Rectangle(-23, -23, 46, 46);
       this.wishLeafLayer.addChild(leaf.view);
     });
   }
@@ -324,6 +326,8 @@ export class KoiPondEngine {
     this.destroyed = true;
     this.videoElement?.pause();
     this.videoElement = null;
+    this.visibility?.disconnect();
+    this.visibility = null;
     this.app.ticker.remove(this.update, this);
     this.lotusReview?.destroy();
     this.lotusReview = null;
@@ -385,6 +389,9 @@ export class KoiPondEngine {
       return;
     }
 
+    if (this.layeredBed) {
+      this.app.ticker.maxFPS = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 30 : 60;
+    }
     this.app.canvas.className = "block h-full w-full";
     this.app.canvas.style.imageRendering = "auto";
     this.container.replaceChildren(this.app.canvas);
@@ -524,6 +531,12 @@ export class KoiPondEngine {
       drifting: textures.wishLeaf,
       fulfilled: textures.wishLeafFulfilled,
     };
+    if (this.layeredBed) {
+      for (const texture of Object.values(this.leafTextures)) {
+        texture.source.autoGenerateMipmaps = true;
+        texture.source.style.mipmapFilter = "linear";
+      }
+    }
     if (!this.layeredBed) this.inletFlow.setTextures({
       maskTexture: textures.flow.inletMask,
       flowTexture: textures.flow.flowNoise,
@@ -632,6 +645,14 @@ export class KoiPondEngine {
     this.createFish(textures.fish);
     this.pondShadowMap?.update();
     this.app.ticker.add(this.update, this);
+    if (this.layeredBed && typeof IntersectionObserver !== "undefined") {
+      this.visibility = new IntersectionObserver(([entry]) => {
+        if (!entry || this.destroyed) return;
+        if (entry.isIntersecting) this.app.start();
+        else this.app.stop();
+      });
+      this.visibility.observe(this.container);
+    }
     this.container.dataset.lotusVersion = this.layeredBed ? "garden-21" : "H-lotus-20";
     this.setOptics(normalizeOptics({ depth: 1.15 }));
     this.container.dataset.lotusBed = this.layeredBed ? "layered" : "baked";

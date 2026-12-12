@@ -16,8 +16,8 @@ export class LotusFlowerLayer {
       frame, x: frame.x + frame.pivotX, y: frame.y + frame.pivotY, scale: 1, turn: 0,
     }));
     if (garden) blooms.push(
-      { frame: FLOWER_FRAMES[1], x: 328, y: 773, scale: 0.69, turn: -0.34 },
-      { frame: FLOWER_FRAMES[0], x: 408, y: 818, scale: 0.71, turn: 0.37 },
+      { frame: FLOWER_FRAMES[1], x: 376, y: 624, scale: 0.63, turn: -0.34 },
+      { frame: FLOWER_FRAMES[0], x: 438, y: 799, scale: 0.71, turn: 0.37 },
       { frame: FLOWER_FRAMES[0], x: 242, y: 395, scale: 0.71, turn: -0.33 },
     );
     this.flowers = blooms.map(({ frame, x, y, scale, turn }) => {
