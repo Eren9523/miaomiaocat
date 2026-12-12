@@ -1808,8 +1808,7 @@ html:has(.poster[data-stop="true"]) {
   scroll-behavior: auto;
 }
 .poster[data-stop="true"] .film-pointer,
-.poster[data-stop="true"] .dj-confetti,
-.poster[data-stop="true"] .lab-swoosh {
+.poster[data-stop="true"] .dj-confetti {
   display: none;
 }
 .poster[data-stop="true"] .dj-pupil,
@@ -1884,20 +1883,6 @@ html:has(.poster[data-stop="true"]) {
     transform: translateX(6px);
   }
 }
-.lab-swoosh {
-  display: block;
-  position: absolute;
-  left: 0;
-  width: 100%;
-  top: -4.2vw;
-  pointer-events: none;
-}
-.ink-pencil {
-  opacity: clamp(0, min(calc((0.87 - var(--p)) * 7), calc((var(--p) - 0.16) * 12)), 1);
-}
-.ink-trail {
-  opacity: clamp(0, calc((0.97 - var(--p)) * 5), 1);
-}
 .lab-sheet {
   animation: fan-in 0.55s cubic-bezier(0.2, 0.88, 0.22, 1.15);
 }
@@ -1961,10 +1946,6 @@ html:has(.poster[data-stop="true"]) {
   .cursor-0 {
     top: 4cqw;
   }
-  .lab-swoosh {
-    top: 1vw;
-    scale: 1.45;
-  }
   .night-cat {
     width: 30%;
     top: 1px;
@@ -1972,10 +1953,5 @@ html:has(.poster[data-stop="true"]) {
   .lab-left {
     position: relative;
     z-index: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .poster:not([data-stop="false"]) .ink-pencil {
-    display: none;
   }
 }

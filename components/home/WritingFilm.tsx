@@ -1,4 +1,5 @@
 "use client";
+import { Lettering } from "./StoryArt";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -112,7 +113,8 @@ export function WritingFilm() {
           写作演示 <b>24 秒</b>
         </p>
         <h2 id="film-heading">
-          跟着写一篇<span>。</span>
+          <Lettering text="跟着写一篇" />
+          <span>。</span>
         </h2>
         <div className="chapter-list">
           {chapters.map(([title, text], i) => (

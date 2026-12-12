@@ -1,4 +1,6 @@
 "use client";
+import { mountFlight } from "./scrollFlight";
+import { Lettering } from "./StoryArt";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Star } from "./DjCat";
@@ -44,52 +46,7 @@ export function PosterControls() {
   useEffect(() => {
     const root = document.querySelector<HTMLElement>(".poster")!;
     root.dataset.stop = String(stopped);
-    const targets = [".pop-cover", ".cinema", ".lab", ".break-time"].map(
-      (s) => root.querySelector<HTMLElement>(s)!,
-    );
-    const ink = root.querySelector<SVGPathElement>(".ink-trail")!;
-    const nib = root.querySelector<SVGGElement>(".ink-pencil")!;
-    const length = ink.getTotalLength();
-    let id = 0;
-    const update = () => {
-      id = 0;
-      const h = window.innerHeight;
-      const rects = targets.map((el) => el.getBoundingClientRect());
-      targets.forEach((el, i) => {
-        const r = rects[i];
-        // Each scene settles before its controls are needed. Preserve native scroll and history.
-        const value = stopped
-          ? i === 0
-            ? 0
-            : 1
-          : Math.min(1, Math.max(0, i === 0 ? -r.top / h : (h - r.top) / Math.min(h * 0.88, r.height * 0.9)));
-        const progress = Math.round(value * 1000) / 1000 + "";
-        if (el.style.getPropertyValue("--p") !== progress) el.style.setProperty("--p", progress);
-        if (i === 2 && r.top < h && r.bottom > 0) {
-          const part = Math.min(1, Math.max(0, (value - 0.14) * 1.36));
-          const pt = ink.getPointAtLength(part * length);
-          const prev = ink.getPointAtLength(Math.max(0, part * length - 10));
-          ink.style.strokeDashoffset = String(1 - part);
-          nib.setAttribute(
-            "transform",
-            "translate(" + pt.x + " " + pt.y + ") rotate(" + (-32 + (pt.y - prev.y) * 1.6) + ")",
-          );
-        }
-        const active = String(r.top < h && r.bottom > 0);
-        if (el.dataset.active !== active) el.dataset.active = active;
-      });
-    };
-    function tick() {
-      if (!id) id = requestAnimationFrame(update);
-    }
-    update();
-    window.addEventListener("scroll", tick, { passive: true });
-    window.addEventListener("resize", tick);
-    return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener("scroll", tick);
-      window.removeEventListener("resize", tick);
-    };
+    return mountFlight(root, stopped);
   }, [stopped]);
   function palette() {
     const root = document.querySelector<HTMLElement>(".poster")!;
@@ -183,39 +140,13 @@ export function CopyLab() {
   const [, first, last, hint] = samples[selected];
   return (
     <section className="lab" aria-labelledby="lab-title">
-      <svg className="lab-swoosh" viewBox="0 0 1440 184" aria-hidden="true" overflow="visible">
-        <path
-          className="ink-trail"
-          d="M-30 86 C270 -47 414 259 708 117 C809 70 698 5 656 69 C608 144 864 169 1027 96 Q1263 -4 1510 134"
-          pathLength="1"
-          strokeDasharray="1"
-          fill="none"
-          stroke="#ff4d28"
-          strokeWidth="14"
-          strokeLinecap="round"
-        />
-        <g className="ink-pencil">
-          <path fill="#ffbf26" d="M0 0L60 -27H274V27H60Z" />
-          <path fill="#ff8f27" d="M0 0H274V27H60Z" />
-          <path d="M0 0L60 -27Q40 -11 60 0Q40 10 60 27Z" fill="#ffdbc4" />
-          <path d="M0 0L25 -12V12Z" />
-          <path d="M263 -27H311Q350 0 311 27H263Z" fill="#ff635d" />
-          <path fill="#fff" stroke="#11111a" strokeWidth="4" d="M257 -27H287V27H257Z" />
-          <path
-            fill="none"
-            stroke="#11111a"
-            strokeLinejoin="round"
-            strokeWidth="4"
-            d="M0 0L60 -27H311Q350 0 311 27H60Z"
-          />
-        </g>
-      </svg>
       <div className="lab-inner">
         <div className="lab-left">
           <h2 id="lab-title">
-            换个题，
+            <Lettering text="换个题，" />
             <br />
-            再写一句<span>。</span>
+            <Lettering text="再写一句" />
+            <span>。</span>
           </h2>
           <p>试试把范文里的结尾句用在新话题里。</p>
           <div className="lab-choices">

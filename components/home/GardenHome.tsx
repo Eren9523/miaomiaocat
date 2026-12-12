@@ -2,7 +2,9 @@ import Link from "next/link";
 import { DjCat, Flower, Star } from "./DjCat";
 import { PosterControls, CopyLab } from "./PosterControls";
 import { ShowFilm, WritingFilm } from "./WritingFilm";
+import { Interlude, InkRail, Lettering } from "./StoryArt";
 import "./poster.css";
+import "./story.css";
 
 function Mark() {
   return (
@@ -75,7 +77,8 @@ function AfterClass() {
       <div className="break-inner">
         <div className="break-heading">
           <h2 id="break-title">
-            课间休息<span>。</span>
+            <Lettering text="课间休息" />
+            <span>。</span>
           </h2>
           <Link prefetch={false} href="/generate">
             继续写作 <span>↗</span>
@@ -220,7 +223,9 @@ export function GardenHome() {
               </div>
             </div>
             <div className="pop-art">
-              <DjCat />
+              <div className="flight-cat">
+                <DjCat />
+              </div>
             </div>
           </div>
           <div className="pop-foot">
@@ -234,11 +239,15 @@ export function GardenHome() {
         </section>
         <div className="cinema">
           <Tape />
+          <Interlude index={0} />
           <WritingFilm />
         </div>
+        <Interlude index={1} />
         <CopyLab />
+        <Interlude index={2} />
         <AfterClass />
       </main>
+      <InkRail />
     </div>
   );
 }
