@@ -1,36 +1,17 @@
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-
 import { buildEssayGenerationMessages, getDeepSeekRuntimeStatus } from "@/lib/deepseek";
 import { isGenerationResult } from "@/lib/generation-result-schema";
 import type { GenerationRequestPayload, GenerationResult } from "@/types";
 
-const cloudModel = "@cf/openai/gpt-oss-120b";
 const directModel = "gpt-5.4-mini";
 const maxTokens = 4800;
 const timeoutMs = 85_000;
 
-type WorkersAI = {
-  run(model: string, input: Record<string, unknown>, options: { signal: AbortSignal }): Promise<unknown>;
-};
-
-function binding() {
-  try {
-    const { ESSAY_AI } = getCloudflareContext().env as { ESSAY_AI?: WorkersAI };
-    return typeof ESSAY_AI?.run === "function" ? ESSAY_AI : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function generationStatus() {
-  if (process.env.OPENAI_API_KEY?.trim()) {
-    return { mode: "openai", model: directModel, configured: true, ready: true, timeoutMs, maxTokens } as const;
-  }
-  if (process.env.ESSAY_PROVIDER === "workers-ai") {
-    const ready = Boolean(binding());
+  const configured = Boolean(process.env.OPENAI_API_KEY?.trim());
+  if (configured || process.env.ESSAY_PROVIDER === "openai") {
     return {
-      mode: ready ? "workers-ai" : "misconfigured", model: cloudModel,
-      configured: ready, ready, timeoutMs, maxTokens,
+      mode: configured ? "openai" : "misconfigured", model: directModel,
+      configured, ready: configured, timeoutMs, maxTokens,
     } as const;
   }
   return getDeepSeekRuntimeStatus();
@@ -40,7 +21,8 @@ function object(properties: Record<string, unknown>) {
   return { type: "object", properties, required: Object.keys(properties), additionalProperties: false };
 }
 const str = { type: "string" };
-const strings = { type: "array", items: str };
+const strings = { type: "array", items: str, minItems: 1 };
+const exactly = (count: number) => ({ ...strings, minItems: count, maxItems: count });
 const paragraphs = { opening: strings, body: strings, ending: strings };
 
 // Draft first so the later sections can reuse the exact sentence patterns.
@@ -48,38 +30,28 @@ const schema = object({
   sampleEssay: object({ chineseOutline: str, englishEssay: str }),
   diagnosis: object({ logicStyle: str, languageStyle: str, risk: str, recommendedTemplate: str }),
   template: object(paragraphs),
-  sentenceBank: { type: "array", items: object({ chinese: str, english: str, usage: str }) },
+  sentenceBank: { type: "array", minItems: 4, maxItems: 6, items: object({ chinese: str, english: str, usage: str }) },
   replacementSentences: object({
     opinion: strings, phenomenon: strings, chart: strings, suggestion: strings,
     experience: strings, application: strings,
   }),
-  memorizationVersion: object({ ...paragraphs, phrases: strings }),
+  memorizationVersion: object({
+    opening: exactly(3), body: exactly(5), ending: exactly(2), phrases: exactly(10),
+  }),
 });
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function extractAnswer(raw: unknown): unknown {
-  if (!record(raw)) return raw;
-  if (raw.status && raw.status !== "completed") throw new Error("Incomplete generation");
-  if (Array.isArray(raw.output)) {
-    const answer = raw.output.find(item => item?.type === "message" && item.role === "assistant");
-    return answer?.content?.find((part: {type?: string}) => part.type === "output_text")?.text;
-  }
-  if (Array.isArray(raw.choices)) {
-    const choice = raw.choices[0];
-    if (choice?.finish_reason !== "stop") throw new Error("Incomplete generation");
-    return choice.message?.content;
-  }
-  return raw.response ?? raw;
-}
-
 export function parseGptEssay(raw: unknown): GenerationResult {
-  let value = extractAnswer(raw);
-  if (typeof value === "string") {
-    value = JSON.parse(value.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, ""));
+  if (!record(raw) || raw.status !== "completed" || !Array.isArray(raw.output)) {
+    throw new Error("Incomplete generation");
   }
+  const answer = raw.output.find(item => item?.type === "message" && item.role === "assistant");
+  const text = answer?.content?.find((part: { type?: string }) => part.type === "output_text")?.text;
+  if (typeof text !== "string") throw new Error("No final text");
+  const value: unknown = JSON.parse(text);
   if (!isGenerationResult(value) || !value.sampleEssay.chineseOutline.trim() ||
       !value.sampleEssay.englishEssay.trim() || !value.sentenceBank.length ||
       !value.replacementSentences.chart?.length ||
@@ -92,7 +64,6 @@ export function parseGptEssay(raw: unknown): GenerationResult {
 
 export async function requestGptEssay(
   payload: GenerationRequestPayload,
-  provider: "openai" | "workers-ai",
 ): Promise<GenerationResult> {
   const messages = buildEssayGenerationMessages(payload);
   messages[0].content += [
@@ -103,26 +74,24 @@ export async function requestGptEssay(
     "所有字段按此结构返回。每个数组里均为字符串，只有 sentenceBank 是对象数组。不要返回分析过程或代码块。",
   ].join("\n");
   const signal = AbortSignal.timeout(timeoutMs);
-  if (provider === "openai") {
-    const key = process.env.OPENAI_API_KEY?.trim();
-    if (!key) throw new Error("Missing OpenAI key");
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST", redirect: "error", cache: "no-store", signal,
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: directModel, input: messages, store: false,
-        reasoning: { effort: "low" }, max_output_tokens: maxTokens,
-        text: { format: { type: "json_schema", name: "cet_essay", schema, strict: true } },
-      }),
-    });
-    if (!response.ok) throw new Error("OpenAI HTTP " + response.status);
-    return parseGptEssay(await response.json());
+  const key = process.env.OPENAI_API_KEY?.trim();
+  if (!key) throw new Error("Missing OpenAI key");
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST", redirect: "error", cache: "no-store", signal,
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: directModel, input: messages, store: false,
+      reasoning: { effort: "low" }, max_output_tokens: maxTokens,
+      text: { format: { type: "json_schema", name: "cet_essay", schema, strict: true } },
+    }),
+  });
+  if (!response.ok) throw new Error("OpenAI HTTP " + response.status);
+  const raw: unknown = await response.json();
+  if (record(raw) && record(raw.usage)) {
+    const { input_tokens, output_tokens } = raw.usage;
+    if (typeof input_tokens === "number" && typeof output_tokens === "number") {
+      console.info("Essay usage", { model: directModel, input_tokens, output_tokens });
+    }
   }
-  const ai = binding();
-  if (!ai) throw new Error("Missing Workers AI binding");
-  const answer = await ai.run(cloudModel, {
-    messages, max_tokens: maxTokens, stream: false,
-    response_format: { type: "json_schema", json_schema: schema },
-  }, { signal });
-  return parseGptEssay(answer);
+  return parseGptEssay(raw);
 }

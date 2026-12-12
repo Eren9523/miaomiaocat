@@ -121,16 +121,24 @@ export async function POST(request: Request) {
     );
   }
 
-  const provider = generationStatus().mode;
+  const runtime = generationStatus();
+  const provider = runtime.mode;
+  if (provider === "misconfigured" && !runtime.configured) {
+    return jsonResponse({
+      code: "provider_not_configured",
+      message: "本站尚未配置 OpenAI 密钥。你的输入仍在此页，服务开通后可直接重试。",
+      requestId,
+    }, requestId, { status: 503 });
+  }
   let result;
   try {
     if (provider === "misconfigured") throw new Error("Missing provider configuration");
     if (provider === "mock") result = mockGenerationResult;
     else if (provider === "deepseek") result = await requestEssayFromDeepSeek(payload);
-    else result = await requestGptEssay(payload, provider);
+    else result = await requestGptEssay(payload);
   } catch (error) {
     // Provider errors may include submitted text. Log only the category.
-    const code = error instanceof Error && /^(Invalid essay structure|Incomplete generation|OpenAI HTTP \d{3}|Missing provider configuration)$/.test(error.message)
+    const code = error instanceof Error && /^(Invalid essay structure|Incomplete generation|No final text|OpenAI HTTP \d{3}|Missing provider configuration)$/.test(error.message)
       ? error.message : error instanceof SyntaxError ? "invalid_json" : "provider_failure";
     console.error("Essay generation failed", { provider, code, requestId });
     return jsonResponse(

@@ -63,7 +63,6 @@ export type GenerationRequestPayload = {
 
 export const generationLabels = {
   openai: "GPT-5.4 mini · OpenAI API",
-  "workers-ai": "GPT-OSS-120B · Cloudflare Workers AI",
   deepseek: "DeepSeek 生成",
   mock: "示例模式",
 } as const;

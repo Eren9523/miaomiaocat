@@ -6,9 +6,6 @@ import { mockGenerationResult as essay } from "@/data/mock";
 import { isGenerationApiResponse } from "@/lib/generated-result";
 import { parseGptEssay } from "@/lib/gpt";
 
-const env = vi.hoisted(() => ({ ESSAY_AI: { run: vi.fn() } }));
-vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: () => ({ env }) }));
-
 const submit = () => POST(new Request("https://miaomiao.eren9523.fun/api/generate", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -20,7 +17,7 @@ const submit = () => POST(new Request("https://miaomiao.eren9523.fun/api/generat
 }));
 
 beforeEach(() => {
-  vi.stubEnv("ESSAY_PROVIDER", "workers-ai");
+  vi.stubEnv("ESSAY_PROVIDER", "openai");
   vi.stubEnv("OPENAI_API_KEY", "");
   vi.stubEnv("DEEPSEEK_API_KEY", "");
   vi.stubGlobal("fetch", vi.fn());
@@ -29,25 +26,16 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  env.ESSAY_AI.run.mockReset();
 });
 
 describe("GPT essay delivery", () => {
-  it("runs Workers AI once and keeps the personalized result readable in session storage", async () => {
-    env.ESSAY_AI.run.mockResolvedValue({ response: essay });
+  it("keeps production closed without a key, even if another model is configured", async () => {
+    vi.stubEnv("DEEPSEEK_API_KEY", "other-provider");
+    expect(GET().status).toBe(503);
     const response = await submit();
-    const body = await response.json();
-    expect(body.provider).toBe("workers-ai");
-    expect(isGenerationApiResponse(body)).toBe(true);
-    expect(body.result).toEqual(essay);
-    expect(env.ESSAY_AI.run).toHaveBeenCalledTimes(1);
-    const [model, input] = env.ESSAY_AI.run.mock.calls[0];
-    expect(model).toBe("@cf/openai/gpt-oss-120b");
-    expect(input.messages[1].content).toContain("in my own words");
-    expect(input.messages[1].content).toContain("同桌");
-    expect(input.response_format.type).toBe("json_schema");
-    expect(vi.mocked(fetch)).not.toHaveBeenCalled();
-    expect((await GET().json()).generation.mode).toBe("workers-ai");
+    expect(response.status).toBe(503);
+    expect((await response.json()).code).toBe("provider_not_configured");
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("prefers the direct Responses API when its secret is set and only extracts final text", async () => {
@@ -67,25 +55,29 @@ describe("GPT essay delivery", () => {
       model: "gpt-5.4-mini", store: false, text: {format: {type:"json_schema",strict:true}},
     });
     expect(JSON.stringify([body, await GET().json()])).not.toContain("never-in-results");
-    expect(env.ESSAY_AI.run).not.toHaveBeenCalled();
+    const input = JSON.parse(String(options?.body)).input;
+    expect(input[1].content).toContain("in my own words");
+    expect(input[1].content).toContain("同桌");
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it("does not replace a failed request with the sample or bill a second model", async () => {
+  it("does not replace failures with the sample or send another request", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "never-in-results");
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-    env.ESSAY_AI.run.mockRejectedValue(new Error("private draft"));
+    vi.mocked(fetch).mockResolvedValue(Response.json({ error: "private draft" }, {status: 429}));
     const response = await submit();
     const body = await response.json();
     expect(response.status).toBe(502);
     expect(body.code).toBe("provider_unavailable");
     expect(body.result).toBeUndefined();
     expect(JSON.stringify([body,errors.mock.calls])).not.toContain("private draft");
-    expect(env.ESSAY_AI.run).toHaveBeenCalledOnce();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
-  it("parses JSON text and rejects empty or truncated answers", () => {
-    expect(parseGptEssay({ response: JSON.stringify(essay) })).toEqual(essay);
-    expect(() => parseGptEssay({ ...essay, sentenceBank: [] })).toThrow();
+  it("rejects refusals and truncated answers", () => {
+    expect(() => parseGptEssay({ status: "completed", output: [{
+      type: "message", role: "assistant", content: [{type:"refusal", refusal:"unavailable"}],
+    }] })).toThrow();
     expect(() => parseGptEssay({ status: "incomplete", output: [] })).toThrow();
   });
 });

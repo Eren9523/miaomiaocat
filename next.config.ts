@@ -3,7 +3,7 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 if (isDevelopment) {
-  initOpenNextCloudflareForDev({ remoteBindings: process.env.ESSAY_PROVIDER === "workers-ai" });
+  initOpenNextCloudflareForDev({ remoteBindings: false });
 }
 const contentSecurityPolicy = [
   "default-src 'self'",

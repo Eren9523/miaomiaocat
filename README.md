@@ -12,7 +12,7 @@
 - 锦鲤池 `/koi-pond` 支持点水投喂、查看愿叶、许愿与还愿。`/pond` 自动跳转到新地址。
 - 投喂 `/feed`：静态自愿投喂说明，不接真实支付。
 - 后台 `/admin`：管理员登录后可见，会话由 `/api/admin/session` 设置 HttpOnly cookie。
-- `/api/generate` 在生产环境调用 Cloudflare Workers AI 的 GPT-OSS-120B。配置服务端 Secret `OPENAI_API_KEY` 后优先调用 OpenAI Responses API 的 GPT-5.4 mini。
+- `/api/generate` 在正式站直接调用 OpenAI Responses API 的 GPT-5.4 mini。服务端需要配置 `OPENAI_API_KEY`，缺失时返回 503。
 - 健康 `/api/health`：返回不含 Secret 的生成 Provider 就绪状态，供预览 smoke 使用。
 
 ## 技术栈

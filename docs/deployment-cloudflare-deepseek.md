@@ -86,13 +86,13 @@ NEXT_PUBLIC_SITE_URL=https://miaomiao.eren9523.fun
 
 ## GPT 运行时配置
 
-正式站的 `wrangler.jsonc` 设置 `ESSAY_PROVIDER=workers-ai` 并绑定 `ESSAY_AI`，通过 Workers AI 调用 `@cf/openai/gpt-oss-120b`。本机开发默认不连接远程 AI。如需切到 OpenAI 官方服务，通过 Wrangler 的隐藏输入框或 Cloudflare 控制台设置 Worker 的 Secret。
+正式站的 `wrangler.jsonc` 指定 `ESSAY_PROVIDER=openai`。通过 Wrangler 的隐藏输入框或 Cloudflare 控制台设置 Worker 的 Secret。
 
 ```powershell
 npx.cmd wrangler secret put OPENAI_API_KEY
 ```
 
-服务端发现密钥后优先向 `https://api.openai.com/v1/responses` 发送请求，模型为 `gpt-5.4-mini`，设置 `store: false`。不要把密钥放进 Git、公开构建变量或网页表单。移除该 Secret 可切回 Workers AI。运行中的请求只调用选中的模型一次。缺少绑定、响应被截断或结构不完整时会报错。
+服务端向 `https://api.openai.com/v1/responses` 发送一次请求，模型为 `gpt-5.4-mini`，设置 `store: false`。不要把密钥放进 Git、公开构建变量或网页表单。移除该 Secret 后正式站停止生成，返回 503。响应被截断或结构不完整时会报错。
 
 在 `/api/health` 核对 `generation.mode` 和 `model`。用 `/generate` 输入练习素材，提交后核对 `/result` 顶部的模型名及正文。结果仅保存在当前标签页，复制链接无法分享成文。`/result/mock` 始终只展示固定范文。
 
@@ -108,7 +108,7 @@ DEEPSEEK_TIMEOUT_MS=35000
 DEEPSEEK_MAX_TOKENS=2600
 ```
 
-如需使用 DeepSeek，取消 `ESSAY_PROVIDER=workers-ai`，不配置 `OPENAI_API_KEY`，以 Secret 设置 `DEEPSEEK_API_KEY`。本地在未指定服务且两种密钥均为空时才进入示例模式。
+本地如需使用 DeepSeek，取消 `ESSAY_PROVIDER=openai`，不配置 `OPENAI_API_KEY`，以 Secret 设置 `DEEPSEEK_API_KEY`。本地在未指定服务且两种密钥均为空时才进入示例模式。
 
 官方 `api.deepseek.com` 当前只接受 `deepseek-v4-flash` 与 `deepseek-v4-pro`；本 demo 默认使用成本更低的 Flash。代码会在任何上游请求之前拒绝未知官方型号和非 HTTPS 官方地址，使 `/api/health` 返回 `degraded` / 503。只有显式改用其他兼容 Base URL 时才允许自定义模型名，以保留未来网关适配余量。不要继续使用已退役的 `deepseek-chat` 或 `deepseek-reasoner`。
 
@@ -131,7 +131,7 @@ ADMIN_SESSION_SECRET=<至少 32 字符的独立随机 Secret>
 
 - `/api/generate`：JSON 请求体上限 16 KiB，核心字段和懒人问答均有数量/字符上限；每个 IP 每分钟最多 6 次。
 - `/api/generate`：响应带稳定错误码和 `X-Request-Id`；上游失败只记录错误类型、简短信息与 request ID，不记录密钥或完整输入。
-- `/api/health` 返回 openai、workers-ai、mock、deepseek 或 misconfigured 及运行参数，不返回密钥。
+- `/api/health` 返回 openai、mock、deepseek 或 misconfigured 及运行参数，不返回密钥。
 - `/api/admin/session`：JSON 请求体上限 1 KiB；每个 IP 每分钟最多 5 次。
 - 全站响应：CSP、`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、Referrer Policy、Permissions Policy。
 - Rate Limiting binding 低延迟但按 Cloudflare 位置近似执行；IP 是匿名 demo 的临时键，共享网络可能共用额度，不能当作用户级精确计费或审计。
