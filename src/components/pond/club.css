@@ -1,0 +1,539 @@
+@font-face {
+  font-family: Meow;
+  src: url(/type/ink-sc.ttf) format("truetype");
+  font-weight: 900;
+}
+.koi-club * {
+  box-sizing: border-box;
+}
+.koi-club {
+  --pink: #ffcce4;
+  --lime: #e4fc41;
+  --ink: #11111a;
+  --accent: #304cfa;
+  --white: #fffef6;
+  --g: 4.3vw;
+  margin: 0;
+  background: #2243e3;
+  color: var(--ink);
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.koi-club,
+.koi-club canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.koi-club canvas {
+  touch-action: none;
+  cursor: crosshair;
+}
+.koi-club header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  inset: max(env(safe-area-inset-top), 4.8vh) var(--g) auto;
+  pointer-events: none;
+}
+.koi-club .logo {
+  color: var(--white);
+  font:
+    900 clamp(20px, 1.9vw, 35px)/1 Meow,
+    sans-serif;
+  letter-spacing: -0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.koi-club .logo svg {
+  width: 1.75em;
+}
+.koi-club nav,
+.koi-club button,
+.koi-club aside {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.koi-club nav {
+  gap: 11px;
+}
+.koi-club button {
+  pointer-events: auto;
+  font:
+    700 16px Arial,
+    "Microsoft YaHei",
+    sans-serif;
+  cursor: pointer;
+  border: 2px solid var(--ink);
+  height: clamp(43px, 3.65vw, 66px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 200px;
+  color: var(--ink);
+  background: var(--white);
+  transition: transform 0.3s cubic-bezier(0.22, 1.62, 0.38, 1);
+  box-shadow: 0 3px var(--ink);
+}
+.koi-club button:hover {
+  transform: translateY(-4px) rotate(-4deg);
+}
+.koi-club button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.koi-club button:focus-visible {
+  outline: 4px solid white;
+  outline-offset: 6px;
+}
+.koi-club nav button svg {
+  width: 54%;
+  fill: var(--ink);
+}
+.koi-club #pal {
+  aspect-ratio: 1.84;
+}
+.koi-club #pal i {
+  height: 45%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: var(--accent);
+  border: 1.3px solid;
+}
+.koi-club #pal i + i {
+  margin-left: -6%;
+  background: #ff502c;
+}
+.koi-club #pal i:last-child {
+  background: var(--lime);
+}
+.koi-club .intro {
+  position: absolute;
+  left: var(--g);
+  top: 17%;
+  color: var(--white);
+  pointer-events: none;
+  animation: koi-arrive 0.8s cubic-bezier(0.13, 0.75, 0.12, 1.17) both;
+}
+@keyframes koi-arrive {
+  from {
+    transform: translateY(40px) rotate(5deg);
+    opacity: 0;
+  }
+}
+.koi-club h1 {
+  text-shadow: 0.033em 0.042em #152386;
+  position: relative;
+  font:
+    900 min(8.05vw, 14.2vh)/1.16 Meow,
+    sans-serif;
+  margin: 0 0 0.35em -0.045em;
+  letter-spacing: -0.067em;
+  transform: rotate(-5deg);
+}
+.koi-club h1 i {
+  display: inline-block;
+  font-style: normal;
+}
+.koi-club h1 i:nth-child(2) {
+  transform: translateY(0.07em) rotate(4deg);
+}
+.koi-club h1 .ray {
+  position: absolute;
+  width: 0.74em;
+  right: -0.68em;
+  top: -0.04em;
+  transform: rotate(-3deg);
+}
+.koi-club .mark {
+  position: absolute;
+  bottom: -0.19em;
+  left: 13%;
+  width: 84%;
+  stroke-dasharray: 520;
+  animation: koi-stroke 1.3s both 0.4s;
+}
+@keyframes koi-stroke {
+  from {
+    stroke-dashoffset: 520;
+  }
+}
+.koi-club .intro b {
+  text-shadow: 1px 2px #171486;
+  display: inline-block;
+  font:
+    900 clamp(11px, 1.06vw, 22px)/1.5 "Arial Black",
+    Arial;
+  letter-spacing: 0.135em;
+  transform: rotate(-5deg);
+}
+.koi-club aside {
+  position: absolute;
+  left: 50%;
+  bottom: max(6.8vh, calc(env(safe-area-inset-bottom) + 22px));
+  transform: translateX(-50%);
+  white-space: nowrap;
+  gap: 13px;
+}
+.koi-club aside button {
+  height: clamp(56px, 4.6vw, 84px);
+  border-width: 2.5px;
+  box-shadow: 0 4px var(--ink);
+}
+.koi-club #feed {
+  font-size: clamp(17px, 1.42vw, 28px);
+  gap: 0.65em;
+  background: var(--lime);
+  padding: 0 1.6em;
+  aspect-ratio: auto;
+}
+.koi-club #feed b {
+  background: var(--ink);
+  min-width: 1.84em;
+  font: bold 0.83em/1.84 Arial;
+  color: white;
+  border-radius: 3em;
+}
+.koi-club #feed svg {
+  width: 1.36em;
+}
+.koi-club #eye {
+  background: var(--pink);
+}
+.koi-club #eye svg {
+  width: 52%;
+}
+.koi-club #eye[aria-pressed="true"] {
+  background: var(--white);
+}
+.koi-club #paw {
+  position: absolute;
+  bottom: 3%;
+  right: 2.4%;
+  width: min(20vw, 33vh);
+  aspect-ratio: 820/720;
+  background: transparent;
+  border: 0;
+  height: auto;
+  box-shadow: none;
+  transform-origin: 50% 85%;
+  rotate: 6deg;
+}
+.koi-club #paw > svg {
+  width: 100%;
+}
+.koi-club .dj-happy,
+.koi-club .dj-parallax,
+.koi-club .dj-streak,
+.koi-club .dj-spark,
+.koi-club .dj-dash {
+  display: none;
+}
+.koi-club .dj-character {
+  transform-origin: 80px 592px;
+  animation: koi-float 4s ease-in-out infinite;
+}
+@keyframes koi-float {
+  50% {
+    transform: rotate(-6deg) translateY(-16px);
+  }
+}
+.koi-club .dj-tail {
+  transform-origin: 500px 490px;
+  animation: koi-tail 2.7s ease-in-out infinite alternate;
+}
+@keyframes koi-tail {
+  from {
+    rotate: -13deg;
+  }
+  to {
+    rotate: 8deg;
+  }
+}
+.koi-club .dj-pupil {
+  transform: translate(var(--x, -9px), var(--y, -5px));
+}
+.koi-club .dj-blink {
+  animation: koi-blink 5s infinite;
+}
+@keyframes koi-blink {
+  0%,
+  50%,
+  55%,
+  100% {
+    scale: 1;
+  }
+  52% {
+    scale: 1 0.03;
+  }
+}
+.koi-club #paw:hover .dj-happy,
+.koi-club #paw.happy .dj-happy {
+  display: block;
+}
+.koi-club #paw:hover .dj-blink,
+.koi-club #paw.happy .dj-blink {
+  opacity: 0;
+}
+.koi-club #paw:before {
+  position: absolute;
+  content: "";
+  width: 93%;
+  aspect-ratio: 1;
+  z-index: -1;
+  background: var(--pink);
+  border-radius: 50%;
+  clip-path: polygon(
+    50% 0,
+    59% 15%,
+    74% 3%,
+    75% 22%,
+    95% 18%,
+    86% 37%,
+    100% 44%,
+    87% 55%,
+    99% 70%,
+    81% 71%,
+    84% 91%,
+    65% 84%,
+    58% 100%,
+    46% 86%,
+    29% 99%,
+    28% 80%,
+    8% 83%,
+    15% 64%,
+    0 59%,
+    14% 45%,
+    1% 29%,
+    21% 28%,
+    17% 8%,
+    38% 15%
+  );
+  animation: koi-spin 35s linear infinite;
+}
+@keyframes koi-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.koi-club .hint {
+  text-shadow: 0 1px 3px #111141;
+  position: absolute;
+  bottom: 6%;
+  left: var(--g);
+  font-weight: bold;
+  font-size: clamp(14px, 1.13vw, 21px);
+  color: var(--white);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 0.53em;
+}
+.koi-club .hint svg {
+  width: 1.85em;
+}
+.koi-club #ripple {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  color: var(--lime);
+  font:
+    900 clamp(23px, 3.8vw, 65px)/1 "Arial Black",
+    Arial;
+  letter-spacing: -0.04em;
+  -webkit-text-stroke: 1.5px var(--ink);
+  text-shadow: 2px 3px var(--ink);
+}
+.koi-club.halt * {
+  animation-play-state: paused !important;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 720px) {
+  .koi-club body {
+    --g: 6vw;
+  }
+  .koi-club header {
+    top: max(env(safe-area-inset-top), 3vh);
+  }
+  .koi-club .intro {
+    top: 14%;
+  }
+  .koi-club h1 {
+    font-size: 13.9vw;
+  }
+  .koi-club .intro b {
+    font-size: 2.13vw;
+  }
+  .koi-club #paw {
+    right: 4%;
+    bottom: 17.5%;
+    width: min(33vw, 25vh);
+  }
+  .koi-club aside {
+    bottom: max(7vh, env(safe-area-inset-bottom));
+  }
+  .koi-club .hint {
+    font-size: 12px;
+    bottom: 2.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .koi-club nav {
+    gap: 7px;
+  }
+  .koi-club nav button {
+    height: 39px;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .koi-club h1 {
+    width: max-content;
+    font-size: 12vh;
+  }
+  .koi-club .intro {
+    top: 18%;
+  }
+  .koi-club .intro b {
+    font-size: 2.15vh;
+  }
+  .koi-club .hint {
+    font-size: 11px;
+  }
+  .koi-club aside button {
+    height: 46px;
+  }
+  .koi-club #feed {
+    font-size: 15px;
+  }
+  .koi-club nav button {
+    height: 36px;
+  }
+}
+
+.koi-club .logo {
+  pointer-events: auto;
+  text-decoration: none;
+}
+.koi-club .logo svg,
+.koi-club #feed svg,
+.koi-club #eye svg {
+  fill: var(--ink);
+}
+.koi-club header {
+  z-index: 3;
+}
+.koi-club #feed {
+  touch-action: none;
+}
+.koi-club #count {
+  padding-inline: 0.5em;
+}
+.koi-club #club-menu {
+  margin: 0;
+  inset: max(calc(5vh + 68px), calc(env(safe-area-inset-top) + 56px)) var(--g) auto auto;
+  width: min(218px, 84vw);
+  max-height: 70dvh;
+  overflow: auto;
+  padding: 9px 18px;
+  color: var(--ink);
+  font:
+    700 16px/1.5 Arial,
+    "Microsoft YaHei",
+    sans-serif;
+  border: 2px solid;
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 4px 5px var(--ink);
+}
+#club-menu :is(a, button) {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 42px;
+  aspect-ratio: auto;
+  text-decoration: none;
+  color: inherit;
+  padding: 10px 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  transform: none;
+}
+#club-menu :is(a, button):hover {
+  color: var(--accent);
+}
+#club-menu :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+#club-menu :is(a, button) + * {
+  border-top: 1px solid #1112;
+}
+.koi-club[data-quiet="true"] > :is(header, aside, .intro, .hint, #paw) {
+  display: none;
+}
+.koi-club .club-restore {
+  position: absolute;
+  top: 5%;
+  right: var(--g);
+  opacity: 0.7;
+  font-size: 24px;
+}
+.koi-club .club-note {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  translate: -50%;
+  border-radius: 22px;
+  background: var(--white);
+  padding: 0.8em 1.25em;
+  font-weight: 700;
+  width: max-content;
+  max-width: 94%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border: 2px solid;
+  box-shadow: 0 4px;
+}
+.koi-club .club-note button {
+  height: auto;
+  aspect-ratio: auto;
+  font-size: 14px;
+  background: var(--lime);
+  padding: 8px;
+}
+@media (max-width: 380px) {
+  .koi-club nav {
+    gap: 6px;
+  }
+  .koi-club nav button {
+    height: 34px;
+  }
+  .koi-club .logo {
+    font-size: 17px;
+  }
+  .koi-club #feed {
+    padding: 0 1.12em;
+  }
+  .koi-club .hint {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .koi-club * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

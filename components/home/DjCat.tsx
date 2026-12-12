@@ -225,118 +225,124 @@ export function DjCat() {
         if (!e.currentTarget.closest("[data-stop=true]")) setJump((n) => n + 1);
       }}
     >
-      <svg viewBox="0 0 820 720" aria-hidden="true" fill="#11111a" overflow="visible">
-        <defs>
-          <pattern
-            id="dots-dj"
-            width="5"
-            height="5"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(28)"
-          >
-            <circle cx="2" cy="2" r="1.1" fill="#fff" />
-          </pattern>
-        </defs>
-        <g className="dj-parallax">
-          <g className="dj-paper">
-            <Note />
-          </g>
-          <g className="dj-cross" transform="translate(85 213) rotate(15)">
-            <Star color="#fffdf1" />
-            <g transform="translate(40 -39) scale(.42)">
-              <Star />
-            </g>
-          </g>
-          <g className="dj-sun" transform="translate(693 553) rotate(14) scale(1.59)">
-            <g className="dj-petals">
-              <Flower color="#ccfa47" />
-            </g>
-            <ellipse rx="4" ry="8" cx="-9" cy="-6" />
-            <ellipse rx="4" ry="8" cx="9" cy="-6" />
-            <path d="M-17 5Q0 29 18 5" stroke="#15141f" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+      <CatDrawing jump={jump} onLand={() => setJump(0)} />
+    </button>
+  );
+}
+
+export function CatDrawing({ jump = 0, onLand }: { jump?: number; onLand?: () => void }) {
+  return (
+    <svg viewBox="0 0 820 720" aria-hidden="true" fill="#11111a" overflow="visible">
+      <defs>
+        <pattern
+          id="dots-dj"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+          patternTransform="rotate(28)"
+        >
+          <circle cx="2" cy="2" r="1.1" fill="#fff" />
+        </pattern>
+      </defs>
+      <g className="dj-parallax">
+        <g className="dj-paper">
+          <Note />
+        </g>
+        <g className="dj-cross" transform="translate(85 213) rotate(15)">
+          <Star color="#fffdf1" />
+          <g transform="translate(40 -39) scale(.42)">
+            <Star />
           </g>
         </g>
-        <g className="dj-streak" fill="none" stroke="var(--accent)" strokeLinecap="round">
-          <path
-            d="M-12 632Q88 729 287 660C421 615 302 580 241 629C165 704 545 743 590 626Q604 554 440 607Q282 651 80 592"
-            strokeWidth="15"
-          />
+        <g className="dj-sun" transform="translate(693 553) rotate(14) scale(1.59)">
+          <g className="dj-petals">
+            <Flower color="#ccfa47" />
+          </g>
+          <ellipse rx="4" ry="8" cx="-9" cy="-6" />
+          <ellipse rx="4" ry="8" cx="9" cy="-6" />
+          <path d="M-17 5Q0 29 18 5" stroke="#15141f" strokeWidth="3.6" strokeLinecap="round" fill="none" />
         </g>
-        <g className="dj-character">
-          <g
-            key={jump}
-            className={jump ? "dj-jump" : ""}
-            onAnimationEnd={(e) => {
-              if (e.animationName === "dj-jump") setJump(0);
-            }}
-          >
-            <g className="dj-tail">
-              <path
-                fill="none"
-                stroke="#11111a"
-                strokeWidth="66"
-                strokeLinecap="round"
-                d="M515 492C669 553 664 362 765 336C889 305 804 201 752 263"
-              />
-              <path
-                fill="none"
-                stroke="url(#dots-dj)"
-                strokeWidth="40"
-                strokeLinecap="round"
-                d="M686 414Q734 327 807 329"
-                opacity=".26"
-              />
-            </g>
-            <path d="M334 387 C389 338 492 311 591 380C713 465 622 580 538 549C530 615 434 622 394 544L290 502Z" />
+      </g>
+      <g className="dj-streak" fill="none" stroke="var(--accent)" strokeLinecap="round">
+        <path
+          d="M-12 632Q88 729 287 660C421 615 302 580 241 629C165 704 545 743 590 626Q604 554 440 607Q282 651 80 592"
+          strokeWidth="15"
+        />
+      </g>
+      <g className="dj-character">
+        <g
+          key={jump}
+          className={jump ? "dj-jump" : ""}
+          onAnimationEnd={(e) => {
+            if (e.animationName === "dj-jump") onLand?.();
+          }}
+        >
+          <g className="dj-tail">
             <path
-              d="M520 528Q548 538 574 512M448 568Q445 581 449 591M469 569L471 593"
               fill="none"
-              stroke="#fff9ed"
+              stroke="#11111a"
+              strokeWidth="66"
+              strokeLinecap="round"
+              d="M515 492C669 553 664 362 765 336C889 305 804 201 752 263"
+            />
+            <path
+              fill="none"
+              stroke="url(#dots-dj)"
+              strokeWidth="40"
+              strokeLinecap="round"
+              d="M686 414Q734 327 807 329"
+              opacity=".26"
+            />
+          </g>
+          <path d="M334 387 C389 338 492 311 591 380C713 465 622 580 538 549C530 615 434 622 394 544L290 502Z" />
+          <path
+            d="M520 528Q548 538 574 512M448 568Q445 581 449 591M469 569L471 593"
+            fill="none"
+            stroke="#fff9ed"
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
+          <Phones />
+          <Face />
+          <g className="dj-pen">
+            <Pencil />
+            <path d="M231 419C197 438 169 495 224 519C277 546 302 492 311 450L312 426ZM443 420C440 464 489 480 520 452Q558 425 526 376L494 363Z" />
+            <path
+              d="M200 480Q205 517 235 521M226 493L223 511M246 499L244 518M443 423Q450 466 494 463M474 435L477 455M496 433L500 451"
+              fill="none"
+              stroke="#fffdf5"
               strokeWidth="5"
               strokeLinecap="round"
             />
-            <Phones />
-            <Face />
-            <g className="dj-pen">
-              <Pencil />
-              <path d="M231 419C197 438 169 495 224 519C277 546 302 492 311 450L312 426ZM443 420C440 464 489 480 520 452Q558 425 526 376L494 363Z" />
-              <path
-                d="M200 480Q205 517 235 521M226 493L223 511M246 499L244 518M443 423Q450 466 494 463M474 435L477 455M496 433L500 451"
-                fill="none"
-                stroke="#fffdf5"
-                strokeWidth="5"
-                strokeLinecap="round"
-              />
+          </g>
+          {jump > 0 && (
+            <g className="dj-confetti">
+              {Array.from({ length: 16 }, (_, i) => (
+                <g key={i} transform={"translate(381 329) rotate(" + 22.5 * i + ")"}>
+                  <path
+                    d="M-9 -63H10L12 -21L-10 -15Z"
+                    fill={["#fd4f26", "#fff", "#c5ff3d", "#3455ff"][i % 4]}
+                    style={{ animationDelay: (i % 3) * 0.04 + "s" }}
+                  />
+                </g>
+              ))}
             </g>
-            {jump > 0 && (
-              <g className="dj-confetti">
-                {Array.from({ length: 16 }, (_, i) => (
-                  <g key={i} transform={"translate(381 329) rotate(" + 22.5 * i + ")"}>
-                    <path
-                      d="M-9 -63H10L12 -21L-10 -15Z"
-                      fill={["#fd4f26", "#fff", "#c5ff3d", "#3455ff"][i % 4]}
-                      style={{ animationDelay: (i % 3) * 0.04 + "s" }}
-                    />
-                  </g>
-                ))}
-              </g>
-            )}
-          </g>
+          )}
         </g>
-        <g transform="translate(87 415) rotate(-15) scale(.75)">
-          <g className="dj-spark">
-            <Star color="#ff512b" />
-          </g>
+      </g>
+      <g transform="translate(87 415) rotate(-15) scale(.75)">
+        <g className="dj-spark">
+          <Star color="#ff512b" />
         </g>
-        <path
-          d="M69 539L28 502M96 519L80 481M47 567L11 564"
-          fill="none"
-          stroke="#11111a"
-          strokeWidth="9"
-          strokeLinecap="round"
-          className="dj-dash"
-        />
-      </svg>
-    </button>
+      </g>
+      <path
+        d="M69 539L28 502M96 519L80 481M47 567L11 564"
+        fill="none"
+        stroke="#11111a"
+        strokeWidth="9"
+        strokeLinecap="round"
+        className="dj-dash"
+      />
+    </svg>
   );
 }

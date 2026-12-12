@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { GardenArt } from "./GardenArt";
@@ -11,8 +12,33 @@ import { FishFoodPanel } from "@/src/components/pond/FishFoodPanel";
 import { KoiPondCanvas } from "@/src/components/pond/KoiPondCanvas";
 import { useWishStore } from "@/src/stores/useWishStore";
 import "./pool.css";
+import { KoiClub } from "./KoiClub";
 
 export function KoiPondPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="koi-club">
+          <span className="club-note">锦鲤池正在铺开水面…</span>
+        </main>
+      }
+    >
+      <PondView />
+    </Suspense>
+  );
+}
+
+function PondView() {
+  const [failed, setFailed] = useState(false);
+  const query = useSearchParams();
+  // Shared garden links, review tools and lighting presets retain the previous engine.
+  const legacy =
+    ["a", "b", "classic"].includes(query.get("shore") ?? "") ||
+    ["lotusDebug", "lotusBed", "lotus", "base", "light"].some((key) => query.has(key));
+  return failed || legacy ? <GardenPond /> : <KoiClub onFallback={setFailed} />;
+}
+
+function GardenPond() {
   const [classic, setClassic] = useState(false);
   const [quiet, setQuiet] = useState(false);
   useEffect(() => {
