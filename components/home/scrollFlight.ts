@@ -263,11 +263,11 @@ export function mountFlight(root: HTMLElement, stopped: boolean) {
             : "";
           if (c.style.transform !== v) c.style.transform = v;
         });
-        if (!visible) return;
         const passage = range(s, r.y - h, r.y + r.h);
         set(cut, "--travel", passage);
         set(cut, "--lift", smooth(range(passage, 0.03, 0.44)));
         set(cut, "--fold", smooth(range(passage, 0.56, 0.99)));
+        if (!visible) return;
         glyphs.forEach((glyph, k) => {
           const j = i === 1 ? k : glyphs.length - 1 - k;
           const f = 1 - range(passage, 0.07 + j * 0.037, 0.29 + j * 0.033);

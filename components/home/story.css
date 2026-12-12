@@ -44,6 +44,9 @@
 .poster h2 {
   white-space: nowrap;
 }
+.pop-tape {
+  z-index: 1;
+}
 .story-cut {
   --travel: 0.5;
   --lift: 1;
