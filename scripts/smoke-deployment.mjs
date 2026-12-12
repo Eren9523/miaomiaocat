@@ -6,6 +6,7 @@ const pageRoutes = [
   "/write-wish",
   "/repay",
   "/feed",
+  "/result",
   "/result/mock",
   "/admin",
 ];
@@ -33,7 +34,7 @@ function readArguments(argv) {
 Options:
   --base-url <url>           Target URL (default: http://127.0.0.1:3000)
   --generation               Run one valid generation only in mock mode
-  --allow-paid-generation    Explicitly allow one DeepSeek generation request
+  --allow-paid-generation    Explicitly allow one live model request
 
 The default smoke test never sends a valid provider request.`);
       process.exit(0);
@@ -69,7 +70,7 @@ async function request(baseUrl, pathname, init) {
     return await fetch(`${baseUrl}${pathname}`, {
       ...init,
       redirect: "error",
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(pathname === "/api/generate" ? 95_000 : 20_000),
     });
   } catch (error) {
     throw new Error(
@@ -297,9 +298,9 @@ assert(
 
 let generationCheck = "skipped_by_default";
 if (options.includeGeneration) {
-  if (health.generation.mode === "deepseek" && !options.allowPaidGeneration) {
+  if (health.generation.mode !== "mock" && !options.allowPaidGeneration) {
     throw new Error(
-      "Refusing a paid DeepSeek request. Re-run with --allow-paid-generation after approval.",
+      "Refusing a live model request. Re-run with --allow-paid-generation after approval.",
     );
   }
 
@@ -326,7 +327,7 @@ if (options.includeGeneration) {
   );
   assert(generation?.result, "Generation response did not include a result");
   generationCheck =
-    health.generation.mode === "deepseek" ? "paid_deepseek_passed" : "mock_passed";
+    generation.provider === "mock" ? "mock_passed" : `live_${generation.provider}_passed`;
 }
 
 console.log(

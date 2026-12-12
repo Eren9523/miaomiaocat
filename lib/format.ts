@@ -56,7 +56,7 @@ export function formatFullResult(result: GenerationResult) {
     "【题型替换句】",
     replacements,
     "",
-    "【示例作文】",
+    "【英文作文】",
     result.sampleEssay.chineseOutline,
     result.sampleEssay.englishEssay,
     "",

@@ -8,11 +8,13 @@
   ],
   "vars": {
     "NODE_ENV": "production",
+    "ESSAY_PROVIDER": "workers-ai",
     "NEXT_PUBLIC_SITE_URL": "https://miaomiao.eren9523.fun"
   },
   "compatibility_date": "2026-08-06",
   "compatibility_flags": ["nodejs_compat"],
   "main": ".open-next/worker.js",
+  "ai": { "binding": "ESSAY_AI" },
   "assets": {
     "binding": "ASSETS",
     "directory": ".open-next/assets"

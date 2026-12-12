@@ -5,6 +5,7 @@ import {
 } from "@/data/mock";
 import type {
   FeedRecord,
+  GenerationProvider,
   GenerationRequestPayload,
   Repayment,
   Wish,
@@ -22,7 +23,7 @@ export type CloudflarePersistenceBindings = {
 
 export type GenerationRecordInput = {
   id: string;
-  provider: "deepseek" | "mock";
+  provider: GenerationProvider;
   createdAt: string;
   payload: GenerationRequestPayload;
 };

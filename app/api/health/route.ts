@@ -1,10 +1,10 @@
-import { getDeepSeekRuntimeStatus } from "@/lib/deepseek";
+import { generationStatus } from "@/lib/gpt";
 
 export const dynamic = "force-dynamic";
 
 export function GET() {
   const requestId = crypto.randomUUID();
-  const generation = getDeepSeekRuntimeStatus();
+  const generation = generationStatus();
   const ready = generation.ready;
 
   return Response.json(

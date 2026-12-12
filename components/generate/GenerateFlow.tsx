@@ -10,13 +10,12 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Field, TextArea } from "@/components/ui/FormField";
 import { Toast } from "@/components/ui/Toast";
-import { writeStoredGeneration } from "@/lib/generated-result";
+import { isGenerationApiResponse, writeStoredGeneration } from "@/lib/generated-result";
 import { validateChineseIdea } from "@/lib/validate";
 import type {
   Difficulty,
   ExamType,
   ExpressionStyle,
-  GenerationApiResponse,
   QuestionType,
 } from "@/types";
 
@@ -306,10 +305,10 @@ export function GenerateFlow() {
         throw new Error(data?.message ?? "生成失败，请稍后再试。");
       }
 
-      const data = (await response.json()) as GenerationApiResponse;
-      writeStoredGeneration(window.sessionStorage, data);
-
-      startTransition(() => router.push("/result/mock"));
+      const data: unknown = await response.json();
+      if (!isGenerationApiResponse(data)) throw new Error("这篇作文没有生成完整，你的输入已保留。请重试。");
+      if (data.provider !== "mock") writeStoredGeneration(window.sessionStorage, data);
+      startTransition(() => router.push(data.provider === "mock" ? "/result/mock" : "/result"));
     } catch (error) {
       setIsSubmitting(false);
       setToast(error instanceof Error ? error.message : "生成失败，请稍后再试。");

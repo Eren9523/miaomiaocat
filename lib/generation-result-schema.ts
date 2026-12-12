@@ -65,7 +65,7 @@ export function parseGenerationResultJson(content: string): GenerationResult {
   const parsed = JSON.parse(normalized) as unknown;
 
   if (!isGenerationResult(parsed)) {
-    throw new Error("DeepSeek response did not match GenerationResult");
+    throw new Error("Provider response did not match GenerationResult");
   }
 
   return parsed;

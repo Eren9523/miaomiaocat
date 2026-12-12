@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
-initOpenNextCloudflareForDev();
-
 const isDevelopment = process.env.NODE_ENV === "development";
+if (isDevelopment) {
+  initOpenNextCloudflareForDev({ remoteBindings: process.env.ESSAY_PROVIDER === "workers-ai" });
+}
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,

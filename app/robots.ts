@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       allow: "/",
-      disallow: ["/admin", "/api/", "/result/mock"],
+      disallow: ["/admin", "/api/", "/result/mock", "/result"],
       userAgent: "*",
     },
     ...(publicSiteUrl

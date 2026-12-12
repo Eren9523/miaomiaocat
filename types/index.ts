@@ -61,9 +61,18 @@ export type GenerationRequestPayload = {
   lazyAnswers?: string[];
 };
 
+export const generationLabels = {
+  openai: "GPT-5.4 mini · OpenAI API",
+  "workers-ai": "GPT-OSS-120B · Cloudflare Workers AI",
+  deepseek: "DeepSeek 生成",
+  mock: "示例模式",
+} as const;
+
+export type GenerationProvider = keyof typeof generationLabels;
+
 export type GenerationApiResponse = {
   id: string;
-  provider: "deepseek" | "mock";
+  provider: GenerationProvider;
   result: GenerationResult;
   createdAt: string;
 };

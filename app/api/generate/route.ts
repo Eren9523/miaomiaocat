@@ -1,5 +1,6 @@
 import { mockGenerationResult } from "@/data/mock";
-import { isDeepSeekConfigured, requestEssayFromDeepSeek } from "@/lib/deepseek";
+import { requestEssayFromDeepSeek } from "@/lib/deepseek";
+import { generationStatus, requestGptEssay } from "@/lib/gpt";
 import { appPersistence } from "@/lib/persistence";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { readJsonBody } from "@/lib/request-json";
@@ -120,22 +121,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const provider = isDeepSeekConfigured() ? "deepseek" : "mock";
-  const result =
-    provider === "deepseek"
-      ? await requestEssayFromDeepSeek(payload).catch((error: unknown) => {
-          console.error("DeepSeek generation failed", {
-            error:
-              error instanceof Error
-                ? `${error.name}: ${error.message}`
-                : "unknown error",
-            requestId,
-          });
-          return null;
-        })
-      : mockGenerationResult;
-
-  if (!result) {
+  const provider = generationStatus().mode;
+  let result;
+  try {
+    if (provider === "misconfigured") throw new Error("Missing provider configuration");
+    if (provider === "mock") result = mockGenerationResult;
+    else if (provider === "deepseek") result = await requestEssayFromDeepSeek(payload);
+    else result = await requestGptEssay(payload, provider);
+  } catch (error) {
+    // Provider errors may include submitted text. Log only the category.
+    const code = error instanceof Error && /^(Invalid essay structure|Incomplete generation|OpenAI HTTP \d{3}|Missing provider configuration)$/.test(error.message)
+      ? error.message : error instanceof SyntaxError ? "invalid_json" : "provider_failure";
+    console.error("Essay generation failed", { provider, code, requestId });
     return jsonResponse(
       {
         code: "provider_unavailable",

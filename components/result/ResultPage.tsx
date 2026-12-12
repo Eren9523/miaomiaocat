@@ -14,7 +14,7 @@ import { mockGenerationResult } from "@/data/mock";
 import { formatFullResult, formatMemorization } from "@/lib/format";
 import { readStoredGeneration } from "@/lib/generated-result";
 import type { GenerationApiResponse, GenerationResult } from "@/types";
-import { questionTypeLabels } from "@/types";
+import { generationLabels, questionTypeLabels } from "@/types";
 
 const workspaceSections = [
   { href: "#sample", label: "示例作文" },
@@ -60,17 +60,24 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
     getStoredGenerationSnapshot,
     getStoredGenerationServerSnapshot,
   ) as GenerationApiResponse | null;
-  const savedGeneration = showExample ? null : storedGeneration;
+  const savedGeneration = showExample || storedGeneration?.provider === "mock" ? null : storedGeneration;
+  if (!showExample && !savedGeneration) {
+    return (
+      <MobileFrame bottomNav={false}>
+        <main className="garden-result motion-page">
+          <h1 className="ink-title text-2xl">这个标签页里还没有定制作文</h1>
+          <p className="my-4">结果保存在生成作文的标签页里。请回到原标签页，或从中文思路开始一篇新练习。</p>
+          <ButtonLink href="/generate">开始写作</ButtonLink>
+        </main>
+      </MobileFrame>
+    );
+  }
   const result: GenerationResult = savedGeneration?.result ?? mockGenerationResult;
   const { sampleEssay, memorizationVersion } = result;
   const paragraphs = sampleEssay.englishEssay.trim().split(/\n\s*\n/);
   const wordCount = sampleEssay.englishEssay.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
-  const sourceLabel =
-    savedGeneration?.provider === "deepseek"
-      ? "DeepSeek 生成"
-      : savedGeneration?.provider === "mock"
-        ? "示例模式"
-        : "写作示例";
+  const sourceLabel = savedGeneration ? generationLabels[savedGeneration.provider] : "写作示例";
+  const essayTitle = savedGeneration ? "我的定制作文" : "示例作文";
 
   async function handleCopy(kind: "full" | "memo") {
     const text = kind === "full" ? formatFullResult(result) : formatMemorization(result);
@@ -89,10 +96,10 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
         <header className="garden-result__intro">
           <div>
             <p className="garden-eyebrow">{sourceLabel}</p>
-            <h1>{savedGeneration?.provider === "deepseek" ? "你的写作练习" : "从一篇范文到写作模板"}</h1>
+            <h1>{savedGeneration ? "你的写作练习" : "从一篇范文到写作模板"}</h1>
             <p className="text-sm leading-7 text-[#795d46]">
-              {savedGeneration?.provider === "deepseek"
-                ? "先读成篇范文，再对照三段模板和考前背诵版。"
+              {savedGeneration
+                ? "先读正文，再对照三段模板和背诵清单。关闭标签页前，记得复制保存。"
                 : "这份示例演示如何从正文里提炼可替换的句式和句库。"}
             </p>
             <div className="garden-result__links">
@@ -128,7 +135,7 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
                     href={section.href}
                     key={section.href}
                   >
-                    {section.label}
+                    {section.href === "#sample" ? essayTitle : section.label}
                   </a>
                 ))}
               </nav>
@@ -136,7 +143,7 @@ export function ResultPage({ showExample = false }: { showExample?: boolean }) {
           </aside>
 
           <div className="min-w-0 space-y-5">
-            <ResultCard id="sample" title="示例作文">
+            <ResultCard id="sample" title={essayTitle}>
               <p>{sampleEssay.chineseOutline}</p>
               <Badge>{wordCount} 词</Badge>
               <div className="garden-result__essay" lang="en">

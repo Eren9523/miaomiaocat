@@ -25,7 +25,8 @@ function getClientKey(request: Request) {
 async function getCloudflareRateLimiter(bindingName: RateLimitOptions["bindingName"]) {
   try {
     const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const context = await getCloudflareContext({ async: true });
+    // Requests already have a Worker context. Do not start Wrangler for plain Node smoke tests.
+    const context = getCloudflareContext();
     const binding = (context.env as Record<string, unknown>)[bindingName];
 
     if (

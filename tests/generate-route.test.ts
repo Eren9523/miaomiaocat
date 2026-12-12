@@ -26,6 +26,8 @@ function jsonRequest(body: unknown, ip = crypto.randomUUID()) {
 beforeEach(() => {
   resetRateLimitFallbackForTests();
   // Unit tests must never inherit a paid provider key from the shell.
+  vi.stubEnv("OPENAI_API_KEY", "");
+  vi.stubEnv("ESSAY_PROVIDER", "");
   vi.stubEnv("DEEPSEEK_API_KEY", "");
 });
 

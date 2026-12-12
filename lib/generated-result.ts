@@ -1,5 +1,5 @@
 import { isGenerationResult } from "@/lib/generation-result-schema";
-import type { GenerationApiResponse } from "@/types";
+import { generationLabels, type GenerationApiResponse } from "@/types";
 
 export const GENERATED_RESULT_STORAGE_KEY = "cat-koi:last-generation";
 
@@ -19,7 +19,7 @@ export function isGenerationApiResponse(
 
   return (
     typeof value.id === "string" &&
-    (value.provider === "deepseek" || value.provider === "mock") &&
+    typeof value.provider === "string" && Object.hasOwn(generationLabels, value.provider) &&
     typeof value.createdAt === "string" &&
     isGenerationResult(value.result)
   );

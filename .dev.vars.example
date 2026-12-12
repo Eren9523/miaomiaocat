@@ -2,6 +2,9 @@ NEXT_PUBLIC_APP_NAME=喵喵庙
 # Set this build variable to the final HTTPS origin, without a path.
 NEXT_PUBLIC_SITE_URL=
 
+# Optional server-only key. Takes precedence over the Workers AI binding.
+OPENAI_API_KEY=
+
 DEEPSEEK_API_KEY=
 DEEPSEEK_BASE_URL=https://api.deepseek.com
 # Official endpoint: deepseek-v4-flash or deepseek-v4-pro.
