@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { Field, TextArea } from "@/components/ui/FormField";
 import { Toast } from "@/components/ui/Toast";
 import { isGenerationApiResponse, writeStoredGeneration } from "@/lib/generated-result";
+import {practiceExample} from "@/lib/practice-example";
 import { validateChineseIdea } from "@/lib/validate";
 import type {
   Difficulty,
@@ -179,15 +180,15 @@ const loadingMessages = [
   "正在打磨背诵版本",
 ];
 
-export function GenerateFlow() {
+export function GenerateFlow({practice=false}:{practice?:boolean}) {
   const router = useRouter();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(practice?4:0);
   const [examType, setExamType] = useState<ExamType>("CET-4");
   const [difficulty, setDifficulty] = useState<Difficulty>("simple");
   const [style, setStyle] = useState<ExpressionStyle>("natural");
   const [questionType, setQuestionType] = useState<QuestionType>("opinion");
-  const [chineseText, setChineseText] = useState("");
-  const [userExpressions, setUserExpressions] = useState("");
+  const [chineseText, setChineseText] = useState(practice?practiceExample.topic+"\n"+practiceExample.idea:"");
+  const [userExpressions, setUserExpressions] = useState(practice?practiceExample.phrase:"");
   const [lazyMode, setLazyMode] = useState(false);
   const [lazySelections, setLazySelections] =
     useState<LazyPromptSelections>(defaultLazySelections);
