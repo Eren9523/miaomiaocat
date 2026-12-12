@@ -39,7 +39,7 @@ export function HomePage() {
               <ButtonLink className="shimmer min-h-14 text-base" href="/generate">
                 让猫猫帮我生成模板
               </ButtonLink>
-              <ButtonLink className="min-h-14 text-base" href="/pond" variant="secondary">
+              <ButtonLink className="min-h-14 text-base" href="/koi-pond" variant="secondary">
                 先去锦鲤池许个愿
               </ButtonLink>
             </div>

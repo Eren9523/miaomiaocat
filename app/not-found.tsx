@@ -1,4 +1,5 @@
 import { ButtonLink } from "@/components/ui/Button";
+import { APP_NAME } from "@/lib/brand";
 
 export default function NotFound() {
   return (
@@ -9,7 +10,7 @@ export default function NotFound() {
         </div>
         <h1 className="ink-title mt-5 text-3xl font-black">这张鱼签漂远了</h1>
         <p className="mt-3 text-sm leading-7 text-[#795d46]">
-          没找到这个页面。先回到喵庙妙首页，重新选择生成模板或去锦鲤池看看。
+          没找到这个页面。先回到{APP_NAME}首页，重新选择生成模板或去锦鲤池看看。
         </p>
         <div className="mt-6 grid gap-3">
           <ButtonLink href="/">回到首页</ButtonLink>

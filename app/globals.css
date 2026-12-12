@@ -27,7 +27,6 @@ body {
   color: var(--foreground);
   font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "KaiTi",
     sans-serif;
-  min-width: 320px;
 }
 
 button,
@@ -38,7 +37,6 @@ select {
 }
 
 a {
-  color: inherit;
   text-decoration: none;
 }
 
@@ -93,7 +91,6 @@ html {
 }
 
 .liquid-glass {
-  position: relative;
   overflow: hidden;
   border: 1px solid rgba(234, 219, 197, 0.72);
   background:
@@ -105,6 +102,10 @@ html {
     inset 0 -1px 0 rgba(216, 188, 145, 0.16);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+
+.liquid-glass:not(.fixed):not(.absolute):not(.sticky) {
+  position: relative;
 }
 
 .liquid-glass::before {

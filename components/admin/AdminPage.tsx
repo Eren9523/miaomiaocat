@@ -59,7 +59,7 @@ export function AdminPage() {
 
   return (
     <MobileFrame bottomNav={false}>
-      <Toast message={toast} />
+      <Toast message={toast} onDismiss={() => setToast("")} />
       <main className="paper-texture motion-page bottom-safe space-y-5 px-4 pt-5">
         <Card className="overflow-hidden p-0 lg:grid lg:grid-cols-[0.85fr_1.15fr]">
           <Image
@@ -67,6 +67,7 @@ export function AdminPage() {
             className="h-64 w-full object-cover object-top lg:h-full lg:min-h-[360px]"
             height={1672}
             priority
+            sizes="(min-width: 1200px) 478px, (min-width: 1024px) 41vw, calc(100vw - 32px)"
             src={heroAssets.admin}
             width={941}
           />

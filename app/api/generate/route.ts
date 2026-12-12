@@ -1,47 +1,110 @@
 import { mockGenerationResult } from "@/data/mock";
 import { isDeepSeekConfigured, requestEssayFromDeepSeek } from "@/lib/deepseek";
 import { appPersistence } from "@/lib/persistence";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { readJsonBody } from "@/lib/request-json";
 import { validateChineseIdea } from "@/lib/validate";
+import { questionTypeLabels } from "@/types";
 import type { GenerationApiResponse, GenerationRequestPayload } from "@/types";
 
-export const runtime = "edge";
+const MAX_IDEA_CHARACTERS = 800;
+const MAX_EXPRESSION_CHARACTERS = 300;
+const MAX_LAZY_ANSWERS = 8;
+const MAX_LAZY_ANSWER_CHARACTERS = 500;
 
-const noStoreHeaders = { "Cache-Control": "no-store" };
+function jsonResponse(
+  body: unknown,
+  requestId: string,
+  init?: ResponseInit,
+) {
+  const headers = new Headers(init?.headers);
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Request-Id", requestId);
 
-function jsonResponse(body: unknown, init?: ResponseInit) {
   return Response.json(body, {
     ...init,
-    headers: {
-      ...noStoreHeaders,
-      ...init?.headers,
-    },
+    headers,
   });
 }
 
-function isGenerationPayload(value: unknown): value is GenerationRequestPayload {
+function isGenerationPayload(
+  value: unknown,
+): value is GenerationRequestPayload {
   if (!value || typeof value !== "object") {
     return false;
   }
 
   const payload = value as Partial<GenerationRequestPayload>;
+  const lazyAnswersAreValid =
+    payload.lazyAnswers === undefined ||
+    (Array.isArray(payload.lazyAnswers) &&
+      payload.lazyAnswers.length <= MAX_LAZY_ANSWERS &&
+      payload.lazyAnswers.every(
+        (answer) =>
+          typeof answer === "string" &&
+          Array.from(answer).length <= MAX_LAZY_ANSWER_CHARACTERS,
+      ));
 
   return (
     (payload.examType === "CET-4" || payload.examType === "CET-6") &&
     (payload.difficulty === "simple" || payload.difficulty === "complex") &&
     (payload.expressionStyle === "natural" ||
       payload.expressionStyle === "advanced") &&
-    ["opinion", "phenomenon", "suggestion", "experience", "application"].includes(
-      String(payload.questionType),
-    ) &&
-    typeof payload.chineseIdea === "string"
+    typeof payload.questionType === "string" &&
+    Object.hasOwn(questionTypeLabels, payload.questionType) &&
+    typeof payload.chineseIdea === "string" &&
+    Array.from(payload.chineseIdea).length <= MAX_IDEA_CHARACTERS &&
+    (payload.userExpressions === undefined ||
+      (typeof payload.userExpressions === "string" &&
+        Array.from(payload.userExpressions).length <= MAX_EXPRESSION_CHARACTERS)) &&
+    lazyAnswersAreValid
   );
 }
 
 export async function POST(request: Request) {
-  const payload = (await request.json().catch(() => null)) as unknown;
+  const requestId = crypto.randomUUID();
+  const allowed = await checkRateLimit(request, {
+    bindingName: "GENERATE_RATE_LIMITER",
+    fallbackLimit: 6,
+    periodSeconds: 60,
+    routeKey: "generate",
+  });
+  if (!allowed) {
+    return jsonResponse(
+      {
+        code: "rate_limited",
+        message: "生成请求过于频繁，请稍后再试。",
+        requestId,
+      },
+      requestId,
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
 
+  const body = await readJsonBody(request, 16 * 1024);
+  if (!body.ok) {
+    return jsonResponse(
+      {
+        code: body.status === 413 ? "body_too_large" : "invalid_json",
+        message: body.message,
+        requestId,
+      },
+      requestId,
+      { status: body.status },
+    );
+  }
+
+  const payload = body.value;
   if (!isGenerationPayload(payload)) {
-    return jsonResponse({ message: "生成参数不完整。" }, { status: 400 });
+    return jsonResponse(
+      {
+        code: "invalid_payload",
+        message: "生成参数无效或内容过长。",
+        requestId,
+      },
+      requestId,
+      { status: 400 },
+    );
   }
 
   const hasLazyAnswer = payload.lazyAnswers?.some(
@@ -50,21 +113,36 @@ export async function POST(request: Request) {
   const validation = validateChineseIdea(payload.chineseIdea);
 
   if (!validation.ok && !hasLazyAnswer) {
-    return jsonResponse({ message: validation.message }, { status: 400 });
+    return jsonResponse(
+      { code: "invalid_idea", message: validation.message, requestId },
+      requestId,
+      { status: 400 },
+    );
   }
 
   const provider = isDeepSeekConfigured() ? "deepseek" : "mock";
   const result =
     provider === "deepseek"
       ? await requestEssayFromDeepSeek(payload).catch((error: unknown) => {
-          console.error(error);
+          console.error("DeepSeek generation failed", {
+            error:
+              error instanceof Error
+                ? `${error.name}: ${error.message}`
+                : "unknown error",
+            requestId,
+          });
           return null;
         })
       : mockGenerationResult;
 
   if (!result) {
     return jsonResponse(
-      { message: "生成服务暂时不可用，请稍后再试。" },
+      {
+        code: "provider_unavailable",
+        message: "生成服务暂时不可用，请稍后再试。",
+        requestId,
+      },
+      requestId,
       { status: 502 },
     );
   }
@@ -83,5 +161,5 @@ export async function POST(request: Request) {
     payload,
   });
 
-  return jsonResponse(response);
+  return jsonResponse(response, requestId);
 }

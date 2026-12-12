@@ -7,13 +7,13 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "teal";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "border-[#d08924] bg-[#f3ad45] text-white shadow-[0_8px_0_#b87925] hover:-translate-y-0.5 hover:bg-[#f1a12d]",
+    "border-[#986d36] bg-[#986d36] text-white shadow-none hover:bg-[#805827]",
   secondary:
-    "border-[#e2c9a9] bg-[#fffaf1] text-[#6f4b32] shadow-[0_6px_0_#e5cfb1] hover:bg-white",
+    "border-[#dfc9ac] bg-[#fffdf8] text-[#765638] shadow-none hover:bg-[#faf2e5]",
   ghost: "border-transparent bg-transparent text-[#8b684b] shadow-none",
   danger:
-    "border-[#f3a59b] bg-[#fff1ef] text-[#cf3d31] shadow-[0_5px_0_#f2c4bd]",
-  teal: "border-[#72ad9f] bg-[#86c5b5] text-white shadow-[0_6px_0_#5f9b8d]",
+    "border-[#e6c6bb] bg-[#fff5ef] text-[#a54432] shadow-none",
+  teal: "border-[#426c61] bg-[#426c61] text-white shadow-none",
 };
 
 const base =

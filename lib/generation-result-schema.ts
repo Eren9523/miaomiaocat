@@ -1,6 +1,6 @@
 import type { GenerationResult, QuestionType } from "@/types";
 
-const questionTypes: QuestionType[] = [
+const requiredQuestionTypes: Exclude<QuestionType, "chart">[] = [
   "opinion",
   "phenomenon",
   "suggestion",
@@ -44,7 +44,9 @@ export function isGenerationResult(value: unknown): value is GenerationResult {
       hasStringFields(item, ["chinese", "english", "usage"]),
     ) &&
     isRecord(replacementSentences) &&
-    questionTypes.every((type) => isStringArray(replacementSentences[type])) &&
+    requiredQuestionTypes.every((type) => isStringArray(replacementSentences[type])) &&
+    (replacementSentences.chart === undefined ||
+      isStringArray(replacementSentences.chart)) &&
     hasStringFields(value.sampleEssay, ["chineseOutline", "englishEssay"]) &&
     hasStringArrayFields(value.memorizationVersion, [
       "opening",

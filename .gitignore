@@ -12,6 +12,11 @@
 
 # testing
 /coverage
+/test-results/
+
+# local browser QA and generated evidence
+/.playwright-cli/
+/output/
 
 # next.js
 /.next/
@@ -19,12 +24,18 @@
 
 # production
 /build
+/.open-next/
+/.wrangler/
+/.dev.vars*
+!/.dev.vars.example
 
 # misc
 .claude/
 LOGO/
-output/
 *.zip
+/public/assets/koi-pond/video/
+/public/assets/koi-pond/remotion/*.webm
+/public/assets/koi-pond/remotion/*.png
 .DS_Store
 *.pem
 
@@ -44,8 +55,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# generated koi pond media
-public/assets/koi-pond/video/
-public/assets/koi-pond/remotion/*.webm
-public/assets/koi-pond/remotion/*.png

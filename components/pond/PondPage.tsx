@@ -122,7 +122,7 @@ export function PondPage() {
 
   return (
     <MobileFrame>
-      <Toast message={toast} />
+      <Toast message={toast} onDismiss={() => setToast("")} />
       <main className="paper-texture motion-page bottom-safe space-y-5 px-4 pt-5 lg:space-y-8">
         <Card className="overflow-hidden p-0 lg:grid lg:min-h-[560px] lg:grid-cols-[1.08fr_0.92fr]">
           <PondScene

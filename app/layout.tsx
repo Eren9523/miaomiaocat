@@ -1,31 +1,50 @@
 import type { Metadata, Viewport } from "next";
+
+import { APP_DESCRIPTION, APP_NAME, PRODUCT_NAME } from "@/lib/brand";
+import { resolvePublicSiteUrl } from "@/lib/site-url";
+
 import "./globals.css";
+import "./garden.css";
+
+const publicSiteUrl = resolvePublicSiteUrl();
 
 export const metadata: Metadata = {
-  title: "四六级作文喵庙妙~",
-  description: "用中文想法生成更适合自己的四六级作文模板。",
-  applicationName: "四六级作文喵庙妙~",
+  ...(publicSiteUrl
+    ? {
+        alternates: { canonical: "/" },
+        metadataBase: publicSiteUrl,
+      }
+    : {}),
+  title: PRODUCT_NAME,
+  description: APP_DESCRIPTION,
+  applicationName: APP_NAME,
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "喵庙妙",
+    title: APP_NAME,
   },
   formatDetection: {
     telephone: false,
   },
   openGraph: {
-    title: "四六级作文喵庙妙~",
-    description: "用中文想法生成更适合自己的四六级作文模板。",
+    title: PRODUCT_NAME,
+    description: APP_DESCRIPTION,
     locale: "zh_CN",
-    siteName: "四六级作文喵庙妙~",
+    siteName: APP_NAME,
     type: "website",
+    ...(publicSiteUrl ? { url: "/" } : {}),
+  },
+  twitter: {
+    card: "summary",
+    description: APP_DESCRIPTION,
+    title: PRODUCT_NAME,
   },
 };
 
 export const viewport: Viewport = {
   colorScheme: "light",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#fffefd",
   width: "device-width",
 };
 

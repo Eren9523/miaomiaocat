@@ -4,7 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
+    "dev:pond": "next dev --webpack --hostname 127.0.0.1 --port 3010",
+    "preview:pond": "next start --hostname 127.0.0.1 --port 3011",
     "build": "next build --webpack",
+    "build:cloudflare": "npm run verify:assets && opennextjs-cloudflare build && npm run verify:assets:output",
+    "preview:cloudflare": "npm run build:cloudflare && opennextjs-cloudflare preview",
+    "upload:cloudflare": "npm run build:cloudflare && opennextjs-cloudflare upload",
+    "deploy:cloudflare": "npm run build:cloudflare && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "verify:assets": "node scripts/verify-deploy-assets.mjs",
+    "verify:assets:output": "node scripts/verify-deploy-assets.mjs --output",
+    "verify:repo": "node scripts/verify-repository-boundary.mjs",
+    "verify:release": "npm run verify:repo && npm run lint && tsc --noEmit && npm test && npm run build:cloudflare && npm run smoke:production && wrangler deploy --dry-run",
+    "smoke:deployment": "node scripts/smoke-deployment.mjs",
+    "smoke:production": "node scripts/run-production-smoke.mjs",
     "test": "vitest run",
     "start": "next start",
     "lint": "eslint",
@@ -13,10 +26,12 @@
     "remotion:render:water-fx": "remotion render src/remotion/index.ts KoiPondTransparentWaterFx public/assets/koi-pond/remotion/water-fx-alpha.webm --image-format=png --pixel-format=yuva420p --codec=vp9"
   },
   "dependencies": {
-    "next": "16.2.9",
+    "@opennextjs/cloudflare": "^1.20.2",
+    "next": "16.3.0",
     "pixi.js": "^8.19.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "three": "0.186.0",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -25,11 +40,13 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.186.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.3.0",
     "remotion": "^4.0.482",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.9",
+    "wrangler": "^4.119.0"
   }
 }

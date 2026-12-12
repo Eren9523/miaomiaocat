@@ -1,0 +1,2 @@
+# The checked-in renderer manifest verifies byte-for-byte SHA-256 digests.
+src/engine/accepted-h/*.ts text eol=lf

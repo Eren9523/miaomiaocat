@@ -1,0 +1,15 @@
+NEXT_PUBLIC_APP_NAME=喵喵庙
+# Set this build variable to the final HTTPS origin, without a path.
+NEXT_PUBLIC_SITE_URL=
+
+DEEPSEEK_API_KEY=
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+# Official endpoint: deepseek-v4-flash or deepseek-v4-pro.
+# Custom model names are reserved for an explicitly configured compatible endpoint.
+DEEPSEEK_MODEL=deepseek-v4-flash
+DEEPSEEK_TIMEOUT_MS=35000
+DEEPSEEK_MAX_TOKENS=2600
+
+# Public production must replace both values.
+ADMIN_LOGIN_CODE=
+ADMIN_SESSION_SECRET=

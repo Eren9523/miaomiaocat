@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { SealStamp } from "@/components/brand/SealStamp";
 import { DesktopHeader } from "@/components/desktop/DesktopHeader";
+import { APP_NAME } from "@/lib/brand";
 
 const FEATURES = [
   {
@@ -35,11 +36,11 @@ export function DesktopHome() {
       <main className="motion-page mx-auto w-full max-w-[1280px] px-8">
         <section className="grid items-center gap-6 py-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:py-14">
           <div className="max-w-[520px]">
-            <div className="flex items-start gap-3">
-              <h1 className="ink-title text-5xl font-black leading-tight lg:text-6xl">
+            <div className="flex items-start gap-2 sm:gap-3">
+              <h1 className="ink-title text-[2.35rem] font-black leading-tight sm:text-5xl lg:text-6xl">
                 四六级作文
                 <br />
-                喵庙妙~
+                {APP_NAME}
               </h1>
               <SealStamp className="translate-y-2" />
             </div>
@@ -60,6 +61,7 @@ export function DesktopHome() {
               <Link
                 className="tap-surface inline-flex min-h-13 items-center gap-2 rounded-full border border-[#d8bc91] bg-white px-7 py-3.5 text-base font-black text-[#8c623b] hover:bg-[#fbf5ea]"
                 href="/koi-pond"
+                prefetch={false}
               >
                 去锦鲤池许愿
               </Link>
@@ -70,8 +72,9 @@ export function DesktopHome() {
             <Image
               alt="喵喵庙中式庭院里的猫猫"
               className="mx-auto h-auto w-full max-w-[560px] object-contain"
+              fetchPriority="high"
               height={1200}
-              priority
+              sizes="(min-width: 1280px) 560px, (min-width: 1024px) calc(50vw - 44px), calc(100vw - 64px)"
               src="/assets/cat-koi/pond-courtyard.png"
               width={960}
             />

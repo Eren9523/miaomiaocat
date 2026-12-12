@@ -6,11 +6,10 @@ const MOBILE_UA =
   /Mobi|Android|iPhone|iPod|Windows Phone|webOS|BlackBerry|IEMobile|Opera Mini/i;
 
 /**
- * Server-side device detection for the desktop/mobile split.
- *
- * A `viewport` cookie (set by `proxy.ts` or a manual toggle) wins so users can
- * force a layout; otherwise we fall back to a User-Agent sniff. Reading headers
- * opts the route into dynamic rendering, which is fine for this interactive app.
+ * Legacy server-side device detection retained for future routes that truly
+ * need an explicit device override. The static home route intentionally does
+ * not call this helper because cookies/headers opt the whole route into dynamic
+ * rendering; its desktop/mobile split is handled with responsive CSS instead.
  */
 export async function getDeviceType(): Promise<DeviceType> {
   const override = (await cookies()).get("viewport")?.value;

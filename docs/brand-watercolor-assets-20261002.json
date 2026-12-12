@@ -1,0 +1,38 @@
+[
+  {
+    "file": "public/assets/brand/watercolor-v2/reading-garden-640.webp",
+    "bytes": 219560,
+    "sha256": "c0450de9df960e2622f94e9e542707fb28d9d9291319548e97704704c5e993fe",
+    "source": "exec-ef039402-254d-4b19-85de-d1334a6c7248.png",
+    "sourceSha256": "0684dfef008dd56706b620805bae9c866487dc829adb88de399e431f4015e1a3",
+    "generator": "built-in image_gen",
+    "width": 640
+  },
+  {
+    "file": "public/assets/brand/watercolor-v2/reading-garden-1280.webp",
+    "bytes": 676282,
+    "sha256": "6b1020f6bea02c934acd655330e26122d216e62aa9d7ee6f17d3ba7c090cbc63",
+    "source": "exec-ef039402-254d-4b19-85de-d1334a6c7248.png",
+    "sourceSha256": "0684dfef008dd56706b620805bae9c866487dc829adb88de399e431f4015e1a3",
+    "generator": "built-in image_gen",
+    "width": 1280
+  },
+  {
+    "file": "public/assets/brand/watercolor-v2/writing-veranda-640.webp",
+    "bytes": 222892,
+    "sha256": "a83b263a66ae8e71064ac55e62697fe6d1b284e50d65305ed36e307b92ed4c9c",
+    "source": "exec-8863b403-0560-4505-9937-2d35b5a02c9c.png",
+    "sourceSha256": "737c8fdc0ebf3c2ad82312c4c6f89452d766df5a6da2825cfc8d5c849e9aa9a5",
+    "generator": "built-in image_gen",
+    "width": 640
+  },
+  {
+    "file": "public/assets/brand/watercolor-v2/writing-veranda-1280.webp",
+    "bytes": 668760,
+    "sha256": "0a76249b9e6ecd71f7bbfca944c8a86448a9c7d97f53f69f5fb7bdc524fdee18",
+    "source": "exec-8863b403-0560-4505-9937-2d35b5a02c9c.png",
+    "sourceSha256": "737c8fdc0ebf3c2ad82312c4c6f89452d766df5a6da2825cfc8d5c849e9aa9a5",
+    "generator": "built-in image_gen",
+    "width": 1280
+  }
+]

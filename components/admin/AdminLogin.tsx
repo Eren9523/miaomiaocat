@@ -56,7 +56,7 @@ export function AdminLogin() {
 
   return (
     <MobileFrame bottomNav={false}>
-      <Toast message={toast} />
+      <Toast message={toast} onDismiss={() => setToast("")} />
       <main className="paper-texture motion-page bottom-safe grid min-h-[calc(100vh-72px)] items-center px-4 py-8">
         <Card className="mx-auto grid w-full max-w-5xl overflow-hidden p-0 lg:grid-cols-[0.95fr_1.05fr]">
           <Image
@@ -64,10 +64,25 @@ export function AdminLogin() {
             className="h-72 w-full object-cover object-top lg:h-full lg:min-h-[520px]"
             height={1672}
             priority
+            sizes="(min-width: 1024px) 486px, calc(100vw - 32px)"
             src={heroAssets.admin}
             width={941}
           />
-          <div className="flex flex-col justify-center gap-5 p-6 lg:p-10">
+          <form
+            className="flex flex-col justify-center gap-5 p-6 lg:p-10"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void login();
+            }}
+          >
+            <input
+              autoComplete="username"
+              hidden
+              name="username"
+              readOnly
+              type="text"
+              value="admin"
+            />
             <Badge>管理员入口</Badge>
             <SectionTitle
               description="后台只在管理员登录后显示。当前阶段通过服务端接口写入会话 Cookie，正式部署到 Cloudflare 后可继续替换为更完整的鉴权。"
@@ -75,21 +90,18 @@ export function AdminLogin() {
             />
             <Field hint="阶段演示口令仍可通过服务端环境变量替换" label="管理员口令">
               <TextInput
+                autoComplete="current-password"
+                name="adminCode"
                 onChange={(event) => setAdminCode(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    void login();
-                  }
-                }}
                 placeholder="请输入管理员口令"
                 type="password"
                 value={adminCode}
               />
             </Field>
-            <Button className="w-full" disabled={isSubmitting} onClick={login}>
+            <Button className="w-full" disabled={isSubmitting} type="submit">
               {isSubmitting ? "正在开门..." : "进入后台"}
             </Button>
-          </div>
+          </form>
         </Card>
       </main>
     </MobileFrame>

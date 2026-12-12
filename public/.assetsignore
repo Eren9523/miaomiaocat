@@ -1,0 +1,72 @@
+# Authoring-only source video. It is not referenced by the application and
+# exceeds the 25 MiB Workers Static Assets per-file limit.
+assets/koi-pond/video/**
+
+# The runtime uses only the optimized layered WebP koi. Keep authoring sources
+# in git without uploading unused flat-fish pools or source PNG layers.
+assets/koi-pond/fish-flat/**
+assets/koi-pond/mobile/fish-flat/**
+assets/koi-pond/layered-fish/*.png
+
+# Water masks/noise and wish leaves have pixel-equivalent lossless WebP runtime
+# copies. Preserve the PNGs as authoring sources without shipping duplicates.
+assets/koi-pond/flow/*.png
+assets/koi-pond/wish-leaf.png
+assets/koi-pond/wish-leaf-fulfilled.png
+
+# The runtime references optimized WebP versions of these full-artboard pond
+# layers. Keep the original PNGs locally as reversible authoring sources.
+assets/koi-pond/pond-base-b.png
+assets/koi-pond/prayer-plaque-wall.png
+assets/koi-pond/layered/v3/activity-mask.png
+assets/koi-pond/layered/v3/pond-base-green.png
+assets/koi-pond/layered/v3/grass-clumps/*.png
+assets/koi-pond/layered/v3/lotus-leaves-aligned.png
+assets/koi-pond/layered/v3/lotus-flowers-aligned.png
+
+# Alternative page illustrations are kept locally for later design iterations,
+# but the current routes do not reference them.
+assets/cat-koi/home-garden.png
+assets/cat-koi/feed-koi.png
+assets/cat-koi/generate-start.png
+assets/cat-koi/pond-hero.png
+
+# Legacy pond prototypes, flat fish and offline motion studies are authoring
+# sources only. The current engine uses the v3 WebP scene and layered WebP koi.
+assets/koi-pond/decor/**
+assets/koi-pond/fish-static/**
+assets/koi-pond/remotion/**
+assets/koi-pond/koi-*.png
+assets/koi-pond/pond-base-a.png
+assets/koi-pond/pond-bg.png
+assets/koi-pond/water-highlight.png
+assets/koi-pond/wish-flow-reference.png
+assets/koi-pond/layered/*.png
+assets/koi-pond/layered/v2/**
+assets/koi-pond/layered/v3/*.png
+assets/koi-pond/mobile/pond-base-a.webp
+assets/koi-pond/mobile/water-highlight.webp
+
+# Local shader inspection page; it is not linked by the application.
+_inlet-shader-preview.html
+
+# Superseded artwork. The H renderer loads both desktop and mobile fish-flat sets.
+assets/cat-koi/cat-avatar-logo*.png
+assets/koi-pond/fish-food-pellets.png
+assets/pond-h/decor/**
+assets/pond-h/fish-static/**
+assets/pond-h/fish-food-pellets.png
+assets/pond-h/koi-*.png
+assets/pond-h/layered/*.png
+assets/pond-h/layered/v2/base-water.png
+assets/pond-h/layered/v2/lotus-flowers.png
+assets/pond-h/layered/v2/stone-rim.png
+assets/pond-h/layered/v2/water-flow.png
+assets/pond-h/layered/v3/pond-base-stones.png
+assets/pond-h/layered/v3/pond-water-depth.png
+assets/pond-h/layered/v3/sun-caustics*.png
+assets/pond-h/mobile/*.webp
+assets/pond-h/pond-base-a.png
+assets/pond-h/prayer-plaque-wall.png
+assets/pond-h/water-highlight.png
+assets/pond-h/wish-flow-reference.png

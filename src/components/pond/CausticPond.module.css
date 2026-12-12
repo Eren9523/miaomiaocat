@@ -1,0 +1,38 @@
+.page{min-height:100vh;background:#f7f6ee;color:#3c503f;padding:0 36px 32px;font-family:var(--font-geist-sans),sans-serif}
+.header{max-width:1240px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1px solid #dfe3d5;font-size:13px}
+.header a{min-height:44px;display:inline-flex;align-items:center;color:#5e715d;text-decoration:none}
+.header span{letter-spacing:.1em;color:#8a947b}
+.intro{max-width:1240px;margin:auto;padding:26px 0 15px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#809477;margin:0 0 8px}
+.intro h1{font-family:Georgia,'Songti SC',serif;font-size:38px;font-weight:500;letter-spacing:.06em;margin:0}
+.intro>p{font-size:13px;line-height:1.9;color:#7e8c76;margin:0 0 4px}
+.stage{position:relative;max-width:1240px;margin:auto;border:1px solid #dfe3d5;border-radius:24px;overflow:hidden;background:#f7f6ee}
+.canvas{height:min(67vh,690px);min-height:430px;width:100%}
+.mount{width:100%;height:100%}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f7f6eedf;z-index:2;text-align:center;padding:24px;line-height:1.7}
+.caption{position:absolute;left:22px;right:22px;bottom:16px;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;color:#7f8f76}
+.toolbar{max-width:1240px;margin:18px auto 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.controlGrid{max-width:1240px;margin:16px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start;gap:18px 24px;background:#fffdf7;border:1px solid #e4e4d6;border-radius:18px;padding:20px}
+.panelHeading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panelHeading h2{font-size:17px;font-weight:500;letter-spacing:.05em;margin:0 0 7px}
+.panelHeading p,.panelNote,.hint{font-size:12px;line-height:1.8;color:#8a987f;margin:0}
+.panelNote,.interactionActions{grid-column:1/-1}
+.interactionActions{display:grid;gap:10px}
+.toggle{display:flex;gap:6px;align-items:center;white-space:nowrap;font-size:12px;min-height:44px;color:#6d7d60}
+.toggle input{accent-color:#70906b;width:16px;height:16px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.page button[aria-pressed=true]{background:#e4ecdf;border-color:#a7bca0;color:#3e5d3c}
+.page button{min-height:44px;border-radius:12px;border:1px solid #d7ddcf;background:#fbfaf3;color:#596e54;padding:10px 16px;font-size:13px;cursor:pointer}
+.page button.primary{background:#5f7a62;color:#fff;border-color:#5f7a62}
+.page button:disabled{opacity:.4;cursor:default}
+.page input:focus-visible,.page button:focus-visible,.page a:focus-visible{outline:2px solid #82a87c;outline-offset:4px}
+.slider{display:grid;grid-template-columns:1fr auto;gap:6px;font-size:12px;flex:1;min-width:130px;color:#6d7d60}
+.slider span{font-variant-numeric:tabular-nums;color:#99a28b}
+.slider input{grid-column:1/-1;width:100%;margin:0;accent-color:#70906b;min-height:26px}
+.switches{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#77866a}
+.switches label{display:flex;gap:7px;align-items:center;min-height:22px;cursor:pointer}
+.switches input{accent-color:#70906b;width:16px;height:16px}
+.footer{max-width:1240px;margin:16px auto 0;display:flex;justify-content:space-between;gap:20px;font-size:12px;line-height:1.9;color:#93a087}
+.footer p{margin:0}.footer a{color:#73856a;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+@media(max-width:700px){.page{padding:0 16px 22px}.header{gap:10px;padding:12px 0;font-size:11px}.header span{display:none}.intro{padding:20px 2px 16px;display:block}.intro h1{font-size:30px}.intro>p{margin-top:12px;font-size:12px}.canvas{height:380px;min-height:380px}.stage{border-radius:18px}.controlGrid{grid-template-columns:1fr}.controls{padding:16px;gap:18px}.actions{width:100%}.slider{min-width:0}.slider input{min-height:44px}.switches{flex-direction:row;gap:18px}.footer{display:block;font-size:11px}.caption{left:14px;right:14px;font-size:11px}.panelHeading{align-items:flex-start}.page button{padding:10px 12px}.panelHeading p{max-width:185px}}

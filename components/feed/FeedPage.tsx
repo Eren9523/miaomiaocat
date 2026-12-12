@@ -29,12 +29,12 @@ export function FeedPage() {
     }
 
     setToast("投喂记录已收到，稍后回到锦鲤池。");
-    window.setTimeout(() => router.push("/pond"), 420);
+    window.setTimeout(() => router.push("/koi-pond"), 420);
   }
 
   return (
     <MobileFrame>
-      <Toast message={toast} />
+      <Toast message={toast} onDismiss={() => setToast("")} />
       <main className="paper-texture motion-page bottom-safe space-y-5 px-4 pt-5 lg:space-y-8">
         <Card className="overflow-hidden p-0 lg:grid lg:min-h-[520px] lg:grid-cols-[1fr_0.9fr]">
           <div className="relative min-h-[360px] overflow-hidden lg:min-h-full">
@@ -121,7 +121,7 @@ export function FeedPage() {
           </p>
           <div className="grid gap-3">
             <Button onClick={submitFeed}>我已投喂，返回锦鲤池</Button>
-            <Button onClick={() => router.push("/pond")} variant="secondary">
+            <Button onClick={() => router.push("/koi-pond")} variant="secondary">
               暂时不投喂，返回锦鲤池
             </Button>
           </div>
